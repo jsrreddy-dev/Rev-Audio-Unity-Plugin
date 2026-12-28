@@ -107,7 +107,8 @@ namespace RevAudio.Demo
             hint = Text("Tap anywhere to start the sound.", 15);
             hint.style.display = Application.platform == RuntimePlatform.WebGLPlayer ? DisplayStyle.Flex : DisplayStyle.None;
             page.Add(hint);
-            root.RegisterCallback<PointerDownEvent>(_ => hint.style.display = DisplayStyle.None, TrickleDown.TrickleDown);
+            // Hidden but keeps its space, so buttons don't move away under the first tap.
+            root.RegisterCallback<PointerDownEvent>(_ => hint.style.visibility = Visibility.Hidden, TrickleDown.TrickleDown);
 
             var tabs = Row(page);
             driveTab = Press(tabs, "Drive", () => Show(true));

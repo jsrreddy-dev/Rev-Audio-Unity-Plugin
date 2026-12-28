@@ -50,10 +50,11 @@ mergeInto(LibraryManager.library, {
   },
 
   // Frames waiting to be heard, or -1 while the browser won't play yet.
+  // Also -1 in a hidden tab: browsers slow it to about one frame a second, which would stutter. Quiet is better.
   RevAudio_Waiting__deps: ['$RevAudioState'],
   RevAudio_Waiting: function () {
     var S = RevAudioState;
-    return S.node && S.ctx.state === 'running' ? S.pushed - S.played : -1;
+    return S.node && S.ctx.state === 'running' && !document.hidden ? S.pushed - S.played : -1;
   },
 
   RevAudio_Push__deps: ['$RevAudioState'],

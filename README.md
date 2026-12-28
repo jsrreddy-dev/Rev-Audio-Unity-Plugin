@@ -65,9 +65,9 @@ In the Package Manager, select **Rev Audio**, open **Samples**, and import **Dem
 | | |
 |---|---|
 | Unity | 6000.7 (Editor) |
-| Windows build | Not tested yet |
-| Web build | Not tested yet |
-| Android | Not tested yet |
+| Windows build | 8 cars for 60 seconds, no missed sound |
+| Web build | Chromium browser on a PC, 8 cars for 60 seconds, no missed sound |
+| Android | Builds. Not tried on a phone yet |
 | iPhone, Safari, Firefox | Not tested yet |
 | Consoles | Not tested. They need a developer kit. |
 
