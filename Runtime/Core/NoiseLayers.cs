@@ -32,10 +32,11 @@ namespace RevAudio
             float bangDecay = (float)Math.Exp(-1.0 / (rate * 0.022));
             float popChance = s.Lifting && rev > 0.3f ? 14 * rev / rate : 0;
             float gearStep = s.Rpm / 60 * 17 / rate; // 17-tooth gear
-            float roadAmp = mix.roadAndWind * s.Speed * detail;
-            float turboAmp = mix.turbo * detail, gearAmp = 0.1f * mix.gearbox * rev * s.Running * detail;
-            float intakeAmp = 0.5f * mix.intake * (0.3f + 0.7f * rev) * s.Running * detail;
-            float exhaustAmp = 0.9f * mix.exhaust * (0.5f + 0.5f * rev) * s.Running;
+            float roadAmp = CarMixer.Safe(mix.roadAndWind, 0, 1) * s.Speed * detail;
+            float turboAmp = CarMixer.Safe(mix.turbo, 0, 1) * detail, gearAmp = 0.1f * CarMixer.Safe(mix.gearbox, 0, 1) * rev * s.Running * detail;
+            float intakeAmp = 0.5f * CarMixer.Safe(mix.intake, 0, 1) * (0.3f + 0.7f * rev) * s.Running * detail;
+            float exhaustAmp = 0.9f * CarMixer.Safe(mix.exhaust, 0, 1) * (0.5f + 0.5f * rev) * s.Running;
+            float pops = CarMixer.Safe(mix.pops, 0, 1);
             bool full = detail > 0;
 
             if (crackRequest > 0) { crack = crackRequest; crackRequest = 0; }
@@ -47,7 +48,7 @@ namespace RevAudio
                 if (popChance > 0 && White() * 0.5f + 0.5f < popChance) pop = 0.6f + 0.4f * Math.Abs(White());
                 pop *= bangDecay;
                 crack *= bangDecay;
-                float bang = mix.pops * pop + crack;
+                float bang = pops * pop + crack;
                 float tones = 0;
                 if (bang > 0.0001f)
                 {

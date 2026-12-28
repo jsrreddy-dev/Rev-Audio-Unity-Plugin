@@ -15,7 +15,10 @@ namespace RevAudio
             var car = (RevCarSound)target;
             if (AssetDatabase.GetAssetPath(car).StartsWith("Packages/"))
                 EditorGUILayout.HelpBox("This car comes with Rev Audio, and package updates overwrite it. Use Customize This Car on a Rev Engine, or the button below, to make your own copy.", MessageType.Info);
+            bool editable = GUI.enabled;
+            GUI.enabled = true; // Unity greys out everything in an installed package, but copying is fine
             if (GUILayout.Button("Make A Copy")) EditorUtility.OpenPropertyEditor(RevEngineEditor.Copy(car));
+            GUI.enabled = editable;
 
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(car.sourceClipGuid));
             EditorGUI.BeginChangeCheck();
@@ -56,7 +59,7 @@ namespace RevAudio
                 }
                 clip.LoadAudioData();
                 var all = new float[clip.samples * clip.channels];
-                if (all.Length == 0 || !clip.GetData(all, 0)) return $"Unity couldn't read '{clip.name}'. Try saving it as a 16-bit WAV.";
+                if (all.Length == 0 || !clip.GetData(all, 0)) return $"Unity couldn't read '{clip.name}'. In its import settings, turn off Load In Background and any platform override. If that doesn't help, save it as a 16-bit WAV.";
 
                 var mono = new float[Mathf.Min(clip.samples, (int)(LongestHit * clip.frequency))];
                 float peak = 0;

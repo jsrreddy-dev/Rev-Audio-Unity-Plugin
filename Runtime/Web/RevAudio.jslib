@@ -59,7 +59,7 @@ mergeInto(LibraryManager.library, {
 
   RevAudio_Push__deps: ['$RevAudioState'],
   RevAudio_Push: function (pointer, frames) {
-    var S = RevAudioState, block = HEAPF32.slice(pointer >> 2, (pointer >> 2) + frames * 2);
+    var S = RevAudioState, block = HEAPF32.slice(pointer >>> 2, (pointer >>> 2) + frames * 2);
     S.node.port.postMessage(block, [block.buffer]);
     S.pushed += frames;
   }

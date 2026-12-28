@@ -36,6 +36,7 @@ namespace RevAudio.Tests
         // Works without a sound card: asks the output for its next piece of sound directly.
         static float[] Listen(CarOutput output, int blocks = 8)
         {
+            output.Source.Stop(); // or the sound card would play the same car at the same time
             var all = new List<float>();
             var block = new float[2048];
             for (int i = 0; i < blocks; i++) { output.Render(block, 1024); all.AddRange(block); }
@@ -70,7 +71,7 @@ namespace RevAudio.Tests
         [UnityTest]
         public IEnumerator NoSoundAssignedIsSilentWithMessage()
         {
-            LogAssert.Expect(LogType.Warning, "Rev Engine on 'Test car' has no car sound, so it is silent. Choose one in its Sound field.");
+            LogAssert.Expect(LogType.Warning, "Rev Engine on 'Test car' has no car sound, so it is silent. Choose one in its Car Sound field.");
             var e = Engine(null);
             yield return null; yield return null;
             Assert.AreEqual(0, Loudness(Listen(e.Output)));
@@ -98,10 +99,11 @@ namespace RevAudio.Tests
             var e = Engine(Car());
             yield return null; yield return null;
             var output = e.Output;
-            float normal = BiggestStep(Listen(output, 40));
+            var before = Listen(output, 40);
+            float normal = BiggestStep(before);
             e.gameObject.SetActive(false);
             var x = Listen(output, 3);
-            Assert.LessOrEqual(BiggestStep(x), normal * 1.1f, "no click");
+            Assert.LessOrEqual(BiggestStep(before.Skip(before.Length - 2048).Concat(x).ToArray()), normal * 1.1f, "no click");
             Assert.AreEqual(0, x.Skip(x.Length - 2048).Max(Mathf.Abs), "silent after one piece");
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.IsTrue(output == null, "output removed");
@@ -174,6 +176,39 @@ namespace RevAudio.Tests
         }
 
         [UnityTest]
+        public IEnumerator SwitchingCarsFadesTheOldOneOut()
+        {
+            Ear();
+            var e = Engine(Car());
+            yield return null; yield return null;
+            var old = e.Output;
+            var before = Listen(old, 40);
+            e.Sound = Car();
+            yield return null;
+            Assert.AreNotSame(old, e.Output);
+            var x = before.Skip(before.Length - 2048).Concat(Listen(old, 3)).ToArray();
+            Assert.LessOrEqual(BiggestStep(x), BiggestStep(before) * 1.1f, "no click");
+            Assert.AreEqual(0, x.Skip(x.Length - 2048).Max(Mathf.Abs));
+            Assert.Greater(Loudness(Listen(e.Output)), 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingBetweenTwoListenersKeepsDistance()
+        {
+            var chase = Ear();
+            var cockpit = Ear();
+            cockpit.enabled = false;
+            var far = Engine(Car(), new Vector3(290, 0, 0));
+            for (int i = 0; i < 6; i++)
+            {
+                yield return null;
+                Assert.AreEqual(290, far.Metres, 1, $"switch {i}");
+                chase.enabled = !chase.enabled;
+                cockpit.enabled = !cockpit.enabled;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator BadValuesFromTheGameAreIgnored()
         {
             Ear();
@@ -206,6 +241,7 @@ namespace RevAudio.Tests
             yield return null; yield return null;
             var mixer = e.Output.Mixer;
             car.gain = 3;
+            typeof(RevCarSound).GetMethod("OnValidate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(car, null); // what the Inspector does
             yield return null;
             Assert.AreSame(mixer, e.Output.Mixer);
         }

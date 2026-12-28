@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rev-audio-sources" content="11354320341cf468299ad81b3dc306579f5f9e22340da66c2c11d17d412daf05">
+<title>Rev Audio guide</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --green: #0f3d2e; --green-lift: #1b5341; --on-green: #eef5f0; --on-green-soft: #a9c6b8;
+  --yellow: #f4c62b; --redline: #d8402f;
+  --page: #ffffff; --ink: #17231e; --soft: #51625a; --line: #d5dfd9; --tint: #eff5f1; --link: #0b6b4a;
+  --head: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --green: #0b2f23; --green-lift: #17493a; --page: #15201b; --ink: #e4ece7; --soft: #a3b4ab; --line: #2f4038; --tint: #1d2b25; --link: #7fd1ae; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--text); display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); }
+a { color: var(--link); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 2px; }
+
+/* Sidebar */
+.side { background: var(--green); color: var(--on-green); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; }
+.brand { font: 600 1.6rem/1.1 var(--head); color: inherit; text-decoration: none; display: block; padding: 0 .75rem; }
+.side label { display: block; padding: 1.25rem .75rem .35rem; font-size: .9rem; color: var(--on-green-soft); }
+.side input { width: calc(100% - 1.5rem); margin: 0 .75rem; padding: .55rem .7rem; font: inherit; color: var(--on-green); background: var(--green-lift); border: 1px solid #ffffff2e; border-radius: 4px; }
+.side input::placeholder { color: var(--on-green-soft); opacity: 1; }
+.side ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+.side li a { display: block; padding: .4rem .75rem; color: var(--on-green); text-decoration: none; border-left: 4px solid transparent; }
+.side li a:hover { background: var(--green-lift); }
+.side li a[aria-current] { border-color: var(--yellow); background: var(--green-lift); font-weight: 600; }
+.side ul ul { margin: 0 0 .5rem; }
+.side ul ul a { padding-left: 1.5rem; font-size: .92rem; color: var(--on-green-soft); }
+.side ul ul a[aria-current] { font-weight: 400; color: var(--on-green); }
+#found small { display: block; color: var(--on-green-soft); }
+#found p { padding: 0 .75rem; color: var(--on-green-soft); }
+[hidden] { display: none !important; }
+
+/* Rev strip */
+.hero { background: var(--green); color: var(--on-green); padding: 3rem clamp(1.25rem, 5vw, 4rem) 2.25rem; }
+.hero h1 { font: 600 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--head); margin: 0 0 .75rem; max-width: 18ch; text-wrap: balance; }
+.hero p { margin: 0; max-width: 56ch; color: var(--on-green-soft); }
+.hero canvas { display: block; width: 100%; height: 9rem; margin-top: 1.5rem; }
+.rev { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: .5rem 2.5rem; align-items: end; max-width: 60rem; }
+.rev label { font: 600 1.5rem/1.2 var(--head); font-variant-numeric: tabular-nums; }
+.rev input { width: 100%; height: 2rem; margin: .25rem 0 0; accent-color: var(--yellow); }
+.rev dl { display: flex; gap: 2.5rem; margin: 0; }
+.rev dt { font-size: .9rem; color: var(--on-green-soft); }
+.rev dd { margin: 0; font: 600 1.5rem/1.3 var(--head); font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+
+/* Pages */
+main { padding: 0 clamp(1.25rem, 5vw, 4rem) 5rem; }
+section { max-width: 60rem; padding-top: 3.5rem; }
+section + section { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+p, li { max-width: 70ch; }
+h2, h3, h4 { font-family: var(--head); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 2.3rem; margin: 0 0 1rem; }
+h3 { font-size: 1.6rem; margin: 2.75rem 0 .75rem; }
+h4 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+li + li { margin-top: .3rem; }
+code { font: .9em/1.5 var(--mono); background: var(--tint); padding: .1em .3em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--tint); border-left: 4px solid var(--green-lift); padding: 1rem 1.1rem; margin: 1rem 0 1.5rem; overflow-x: auto; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.code { position: relative; }
+.code button { position: absolute; z-index: 1; top: .5rem; right: .5rem; font: .85rem/1 var(--text); padding: .45rem .7rem; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.table { overflow-x: auto; margin: 1rem 0 1.75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .96rem; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); }
+th { color: var(--soft); font-weight: 600; }
+td:first-child { min-width: 10.5rem; }
+tr:target td, :is(h3, h4):target { background: color-mix(in srgb, var(--yellow) 28%, transparent); }
+.menu { display: none; }
+
+@media (max-width: 56rem) {
+  body { display: block; }
+  .side { position: static; height: auto; padding: 1rem .5rem; }
+  .menu { display: block; margin: .75rem .75rem 0; padding: .55rem .9rem; font: inherit; color: var(--green); background: var(--yellow); border: 0; border-radius: 4px; cursor: pointer; }
+  .side:not(.open) nav { display: none; }
+  .rev { grid-template-columns: 1fr; }
+  thead { display: none; }
+  tr { display: block; border-bottom: 1px solid var(--line); padding: .6rem 0; }
+  td { display: block; border: 0; padding: .1rem 0; }
+  td:empty { display: none; }
+  td:nth-child(n+3)::before { content: attr(data-label); display: block; font-size: .85rem; color: var(--soft); }
+  td[data-label=""]::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { body { display: block; } .side, .hero canvas, .rev, .code button { display: none; } }
+</style>
+</head>
+<body>
+<header class="side">
+  <a class="brand" href="#top">Rev Audio</a>
+  <label for="search">Find a setting or topic</label>
+  <input id="search" type="search" placeholder="echo, crackling, gears" autocomplete="off">
+  <div id="found" role="status" hidden></div>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
+  <nav id="nav" aria-label="Guide"></nav>
+</header>
+<div>
+  <div class="hero" id="top">
+    <h1>One engine hit, repeated fast enough to rev</h1>
+    <p>Every bump below is the same short bang from a V8. More RPM brings the bangs closer together, and each one gets only a little higher. Drag to try it.</p>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="rev">
+      <div><label for="rpm"><span id="rpmText"></span></label><input id="rpm" type="range" min="900" max="9000" step="50" value="1500"></div>
+      <dl><div><dt>Hits per second</dt><dd id="hits"></dd></div><div><dt>Pitch</dt><dd id="pitch"></dd></div></dl>
+    </div>
+  </div>
+  <main>
+<section data-page="index">
+<h2 id="index">Quick start</h2>
+<p>Not installed yet? See <a href="#install">Install</a>.</p>
+<h3 id="index-1-hear-a-car">1. Hear a car</h3>
+<ol><li>Select your car, or any object, and choose <strong>Add Component &gt; Audio &gt; Rev Engine</strong>. You can also use <strong>GameObject &gt; Audio &gt; Rev Engine</strong> to make a new one.</li><li>Pick a car from the <strong>Car</strong> list: F1, GT3, LMH, NASCAR or Rally.</li><li>Press Play. The car idles.</li></ol>
+<p>Your scene needs an <strong>Audio Listener</strong>. The Main Camera has one already.</p>
+<h3 id="index-2-rev-it-by-hand">2. Rev it by hand</h3>
+<p>While playing, select the car and tick <strong>Take Control</strong> in the <strong>Test</strong> panel at the bottom of the component.</p>
+<ul><li>Drag <strong>Throttle</strong>, or click <strong>Full Throttle</strong> and <strong>Lift Off</strong>.</li><li>Click <strong>Gear Up</strong> and <strong>Gear Down</strong>.</li></ul>
+<p>Low gears stop below redline, and a downshift that would over-rev the engine is refused. Both are on purpose.</p>
+<p>Untick <strong>Take Control</strong> to hand the car back to your game.</p>
+<h3 id="index-3-connect-it-to-your-game">3. Connect it to your game</h3>
+<p>Choose one <strong>RPM Source</strong>:</p>
+<div class="table"><table><thead><tr><th scope="col">Your game knows</th><th scope="col">Choose</th><th scope="col">Set from your script</th></tr></thead><tbody><tr><td data-label="Your game knows">The engine's RPM</td><td data-label="Choose">From my game</td><td data-label="Set from your script"><code>Rpm</code>, <code>Throttle</code>, <code>Speed</code>, and <code>ShiftUp()</code> / <code>ShiftDown()</code></td></tr><tr><td data-label="Your game knows">Only how fast the car goes</td><td data-label="Choose">Estimate from speed</td><td data-label="Set from your script"><code>Speed</code>, <code>Throttle</code></td></tr><tr><td data-label="Your game knows">Only the throttle, such as a garage or menu</td><td data-label="Choose">Rev from throttle</td><td data-label="Set from your script"><code>Throttle</code></td></tr></tbody></table></div>
+<p>The simplest working script, for <strong>Estimate from speed</strong>:</p>
+<pre><code>using RevAudio;
+using UnityEngine;
+
+public class MyCarSound : MonoBehaviour
+{
+    public RevEngine engine;
+    public Rigidbody body;
+
+    void Update()
+    {
+        engine.Speed = body.linearVelocity.magnitude; // metres per second
+        engine.Throttle = 1;                          // 0 to 1, from your controls
+    }
+}</code></pre>
+<p>Set <strong>Top Speed</strong> to your car's real top speed, so it reaches the last gear at the right moment.</p>
+<p>More examples, including wheel colliders and AI cars, are in <a href="#connect-your-car">Connect your car script</a>.</p>
+<h3 id="index-4-make-it-fit-your-scene">4. Make it fit your scene</h3>
+<ul><li><strong>Distance</strong>: 0 is an ear on the engine, 1 is far off. Start at 0.35.</li><li><strong>Echo</strong>: 0.1 for open desert, 0.35 for a track, 1 for a tunnel.</li></ul>
+<h3 id="index-how-it-works-in-short">How it works, in short</h3>
+<p>Every time a cylinder fires, a real engine makes one short bang. Rev Audio plays one such bang, the <strong>engine hit</strong>, again and again, each at its exact moment. More RPM means more hits per second. How high each hit sounds is set separately. That is why it doesn't turn into a chipmunk.</p>
+<p>Everything that makes one car lives in a <strong>Car Sound</strong> file. The <strong>Rev Engine</strong> component plays it.</p>
+</section>
+<section data-page="install">
+<h2 id="install">Install</h2>
+<p>Needs Unity 6000.0 or newer. There are two ways. Pick one.</p>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Git link</th><th scope="col">Package file</th></tr></thead><tbody><tr><td data-label="">Good for</td><td data-label="Git link">Easy updates</td><td data-label="Package file">No Git needed</td></tr><tr><td data-label="">Needs <a href="https://git-scm.com/downloads">Git</a></td><td data-label="Git link">Yes</td><td data-label="Package file">No</td></tr><tr><td data-label="">Updating</td><td data-label="Git link">One click</td><td data-label="Package file">Download and import again</td></tr><tr><td data-label="">Demo</td><td data-label="Git link">Imported from the Package Manager</td><td data-label="Package file">Comes with the file</td></tr></tbody></table></div>
+<h3 id="install-git-link">Git link</h3>
+<ol><li>Install <a href="https://git-scm.com/downloads">Git</a> if you don't have it, then restart Unity Hub and Unity.</li><li>In Unity, open <strong>Window &gt; Package Manager</strong>. In newer versions it is <strong>Window &gt; Package Management &gt; Package Manager</strong>.</li><li>Click <strong>+</strong> in the top left corner, then <strong>Install package from git URL</strong>.</li><li>Paste this and click <strong>Install</strong>:</li></ol>
+<pre><code>https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin.git</code></pre>
+<p>To stay on one exact version, add it to the end:</p>
+<pre><code>https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin.git#v0.1.0</code></pre>
+<p>To get the demo, select <strong>Rev Audio</strong> in the Package Manager, open <strong>Samples</strong>, and click <strong>Import</strong> next to <strong>Demo</strong>.</p>
+<p>To update, select <strong>Rev Audio</strong> in the Package Manager and click <strong>Update</strong>. If you added a version to the end of the link, install again with the new one.</p>
+<h3 id="install-package-file">Package file</h3>
+<ol><li>Download <strong>RevAudio-0.1.0.unitypackage</strong> from the <a href="https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/releases/latest">latest release</a>.</li><li>In Unity, choose <strong>Assets &gt; Import Package &gt; Custom Package</strong> and pick the file. Or double-click the file while your project is open.</li><li>Leave everything ticked and click <strong>Import</strong>.</li></ol>
+<p>It goes into the <strong>Packages</strong> part of the Project window, under <strong>Rev Audio</strong>. The demo goes into <em>Assets/Samples/Rev Audio</em>.</p>
+<p>To update, close Unity, delete the folder <em>Packages/com.jsrreddy.rev-audio</em> from your project, and import the new file. Your own cars are in <em>Assets</em>, so they stay.</p>
+<h3 id="install-check-that-it-works">Check that it works</h3>
+<p>Choose <strong>Help &gt; Rev Audio Guide</strong>. If this guide opens, Rev Audio is installed. Next, <a href="#index-1-hear-a-car">hear your first car</a>.</p>
+<h3 id="install-remove-it">Remove it</h3>
+<ul><li><strong>Git link:</strong> select <strong>Rev Audio</strong> in the Package Manager and click <strong>Remove</strong>.</li><li><strong>Package file:</strong> close Unity and delete the folder <em>Packages/com.jsrreddy.rev-audio</em> from your project.</li></ul>
+</section>
+<section data-page="settings">
+<h2 id="settings">Every setting</h2>
+<p>Point at any setting in Unity to see a short version of this.</p>
+<ul><li><a href="#settings-rev-engine">Rev Engine</a>: on each car in your scene</li><li><a href="#settings-car-sound">Car Sound</a>: the file that makes one type of car</li><li><a href="#settings-whole-game">Whole game</a>: set from code</li></ul>
+<h3 id="settings-rev-engine">Rev Engine</h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead><tbody><tr id="settings-rev-engine-car"><td data-label="Setting"><strong>Car</strong></td><td data-label="What it does">A list of every car sound in your project.</td><td data-label="Try"></td></tr><tr id="settings-rev-engine-car-sound"><td data-label="Setting"><strong>Car Sound</strong></td><td data-label="What it does">The same choice, as a file you can drag in.</td><td data-label="Try"></td></tr><tr id="settings-rev-engine-volume"><td data-label="Setting"><strong>Volume</strong></td><td data-label="What it does">Loudness of this car.</td><td data-label="Try">1</td></tr><tr id="settings-rev-engine-rpm-source"><td data-label="Setting"><strong>RPM Source</strong></td><td data-label="What it does">Where the RPM comes from. <em>From my game</em>: your script sets it. <em>Estimate from speed</em>: worked out from the speed, and gears change by themselves. <em>Rev from throttle</em>: the engine revs by itself when you give it throttle.</td><td data-label="Try"></td></tr><tr id="settings-rev-engine-top-speed"><td data-label="Setting"><strong>Top Speed</strong></td><td data-label="What it does">The car's top speed in metres per second. Divide km/h by 3.6. Only used and shown with <em>Estimate from speed</em>.</td><td data-label="Try">80 (288 km/h)</td></tr><tr id="settings-rev-engine-distance"><td data-label="Setting"><strong>Distance</strong></td><td data-label="What it does">How far away the car seems. Higher is quieter and more muffled. This is a matter of taste, on top of the real distance to the camera.</td><td data-label="Try">0.1 cockpit, 0.35 chase camera, 0.7 grandstand</td></tr><tr id="settings-rev-engine-echo"><td data-label="Setting"><strong>Echo</strong></td><td data-label="What it does">Sound bouncing back from the surroundings.</td><td data-label="Try">0.1 desert, 0.35 track, 1 tunnel</td></tr><tr id="settings-rev-engine-randomize"><td data-label="Setting"><strong>Randomize</strong></td><td data-label="What it does">On: revs and volume wander like a real engine, most at idle. Off: perfectly steady.</td><td data-label="Try">On</td></tr></tbody></table></div>
+<p><strong>Customize This Car</strong> copies a car that came with Rev Audio into <em>Assets/Rev Audio Cars</em> and opens it, so you can change it. Package updates never touch your copy.</p>
+<h4 id="settings-advanced">Advanced</h4>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead><tbody><tr id="settings-advanced-random-amount"><td data-label="Setting"><strong>Random Amount</strong></td><td data-label="What it does">How far the revs wander at idle. Fades to a quarter of this at redline.</td><td data-label="Try">0.02 smooth, 0.03 normal, 0.06 rough</td></tr><tr id="settings-advanced-placement"><td data-label="Setting"><strong>Placement</strong></td><td data-label="What it does"><em>In the world</em>: left/right and loudness follow the car's position. <em>Always close</em>: the same everywhere, for cockpit cameras and menus.</td><td data-label="Try"></td></tr><tr id="settings-advanced-full-volume-within"><td data-label="Setting"><strong>Full Volume Within</strong></td><td data-label="What it does">Full loudness up to this many metres. Past it, loudness halves each time the distance doubles.</td><td data-label="Try">10</td></tr><tr id="settings-advanced-silent-beyond"><td data-label="Setting"><strong>Silent Beyond</strong></td><td data-label="What it does">Fades to nothing at this many metres. Sound also gets more muffled on the way there.</td><td data-label="Try">300</td></tr><tr id="settings-advanced-pass-by-effect"><td data-label="Setting"><strong>Pass By Effect</strong></td><td data-label="What it does">How much the note drops as a car passes the camera. 0 is none, 1 is real life.</td><td data-label="Try">1</td></tr><tr id="settings-advanced-quality"><td data-label="Setting"><strong>Quality</strong></td><td data-label="What it does"><em>Auto</em>: the nearest cars get full quality. <em>Full</em> or <em>Light</em>: always that. See <a href="#platforms">Platforms and quality</a>.</td><td data-label="Try">Auto</td></tr><tr id="settings-advanced-mixer-group"><td data-label="Setting"><strong>Mixer Group</strong></td><td data-label="What it does">Optional Audio Mixer group. Not used on web.</td><td data-label="Try"></td></tr></tbody></table></div>
+<h4 id="settings-test-panel">Test panel</h4>
+<p>Shown while playing. <strong>Take Control</strong> lets the panel drive the engine instead of your game. <strong>Throttle</strong>, <strong>Full Throttle</strong> and <strong>Lift Off</strong> rev it. <strong>Gear Up</strong> and <strong>Gear Down</strong> change gear.</p>
+<h3 id="settings-car-sound">Car Sound</h3>
+<p>One file per type of car. Any number of cars can share it. Changes made while playing are heard at once <strong>and are kept</strong> when you stop.</p>
+<p>To make a new one, click <strong>Customize This Car</strong> on a Rev Engine, or right-click in the Project window and choose <strong>Create &gt; Rev Audio &gt; Car Sound</strong>.</p>
+<h4 id="settings-engine">Engine</h4>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead><tbody><tr id="settings-engine-engine-hit"><td data-label="Setting"><strong>Engine Hit</strong></td><td data-label="What it does">One short engine sound. It is copied into this file, so the clip itself isn't added to your game. See <a href="#your-own-car">Make your own car</a>.</td><td data-label="Try">30 to 110 ms long</td></tr><tr id="settings-engine-hits-per-turn"><td data-label="Setting"><strong>Hits Per Turn</strong></td><td data-label="What it does">How often the engine fires in one turn. Half the number of cylinders. Sets the note of the engine more than anything else.</td><td data-label="Try">2 four-cylinder, 3 six, 4 V8, 5 V10, 6 V12</td></tr><tr id="settings-engine-idle-rpm"><td data-label="Setting"><strong>Idle Rpm</strong></td><td data-label="What it does">RPM when standing still.</td><td data-label="Try">900 road car, 5000 F1</td></tr><tr id="settings-engine-redline"><td data-label="Setting"><strong>Redline</strong></td><td data-label="What it does">Highest RPM.</td><td data-label="Try">7000 road car, 19000 F1</td></tr><tr id="settings-engine-pitch"><td data-label="Setting"><strong>Pitch</strong></td><td data-label="What it does">How high each hit sounds, from idle (left) to redline (right). 1 is the original sound. Too much sounds like a toy.</td><td data-label="Try">From 1 up to about 1.4</td></tr><tr id="settings-engine-volume"><td data-label="Setting"><strong>Volume</strong></td><td data-label="What it does">How loud the engine is, from idle (left) to redline (right).</td><td data-label="Try">From 0.5 up to 1</td></tr><tr id="settings-engine-ring"><td data-label="Setting"><strong>Ring</strong></td><td data-label="What it does">How long each hit lasts, in seconds. Longer is fuller and smoother. Shorter is drier and sharper.</td><td data-label="Try">0.015 F1, 0.045 GT3, 0.07 V8</td></tr><tr id="settings-engine-gain"><td data-label="Setting"><strong>Gain</strong></td><td data-label="What it does">How hard the engine is driven. Louder first, then harsher.</td><td data-label="Try">5 to 10</td></tr><tr id="settings-engine-engine-level"><td data-label="Setting"><strong>Engine Level</strong></td><td data-label="What it does">Loudness of the engine compared with the noises around it.</td><td data-label="Try">0.8</td></tr><tr id="settings-engine-cylinder-levels"><td data-label="Setting"><strong>Cylinder Levels</strong></td><td data-label="What it does">Loudness of each cylinder, in firing order. Uneven numbers growl. All 1 is smooth, like an electric razor.</td><td data-label="Try">1, 0.45, 0.5, 0.95 for a V8 burble</td></tr><tr id="settings-engine-roughness"><td data-label="Setting"><strong>Roughness</strong></td><td data-label="What it does">Random loudness change from hit to hit. Only with <strong>Randomize</strong> on.</td><td data-label="Try">0.15 smooth, 0.4 rally</td></tr></tbody></table></div>
+<h4 id="settings-gears">Gears</h4>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Try</th></tr></thead><tbody><tr id="settings-gears-gear-ratios"><td data-label="Setting"><strong>Gear Ratios</strong></td><td data-label="What it does">First gear to top. The bigger the step between two numbers, the bigger the RPM drop on that change. An empty list means one gear.</td><td data-label="Try">3.1, 2.3, 1.8, 1.45, 1.2, 1</td></tr><tr id="settings-gears-shift-time"><td data-label="Setting"><strong>Shift Time</strong></td><td data-label="What it does">Seconds the engine is cut on the way up, or blipped on the way down.</td><td data-label="Try">0.05 F1, 0.08 race car, 0.16 manual</td></tr><tr id="settings-gears-rev-speed"><td data-label="Setting"><strong>Rev Speed</strong></td><td data-label="What it does">RPM gained per second in first gear at full throttle. Higher gears are slower. Not used when your game sends the RPM.</td><td data-label="Try">6000</td></tr><tr id="settings-gears-limit-rpm-per-gear"><td data-label="Setting"><strong>Limit Rpm Per Gear</strong></td><td data-label="What it does">On: low gears stop below redline. Off: every gear reaches redline. Not used when your game sends the RPM.</td><td data-label="Try">On</td></tr><tr id="settings-gears-first-gear-limit"><td data-label="Setting"><strong>First Gear Limit</strong></td><td data-label="What it does">How much of redline first gear reaches. Gears in between are spread evenly.</td><td data-label="Try">0.65</td></tr></tbody></table></div>
+<h4 id="settings-sounds-around-the-engine">Sounds around the engine</h4>
+<p>0 turns a sound off.</p>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">When you hear it</th></tr></thead><tbody><tr id="settings-sounds-around-the-engine-exhaust"><td data-label="Setting"><strong>Exhaust</strong></td><td data-label="What it does">Rush of gas.</td><td data-label="When you hear it">Always, more with revs and throttle</td></tr><tr id="settings-sounds-around-the-engine-intake"><td data-label="Setting"><strong>Intake</strong></td><td data-label="What it does">Air being sucked in.</td><td data-label="When you hear it">On throttle</td></tr><tr id="settings-sounds-around-the-engine-turbo"><td data-label="Setting"><strong>Turbo</strong></td><td data-label="What it does">Whistle that spools up and down.</td><td data-label="When you hear it">On throttle, and shortly after</td></tr><tr id="settings-sounds-around-the-engine-gearbox"><td data-label="Setting"><strong>Gearbox</strong></td><td data-label="What it does">Gear whine.</td><td data-label="When you hear it">Rises with RPM</td></tr><tr id="settings-sounds-around-the-engine-road-and-wind"><td data-label="Setting"><strong>Road And Wind</strong></td><td data-label="What it does">Tyres and wind.</td><td data-label="When you hear it">Follows <code>Speed</code>, silent when parked</td></tr><tr id="settings-sounds-around-the-engine-pops"><td data-label="Setting"><strong>Pops</strong></td><td data-label="What it does">Bangs from the exhaust.</td><td data-label="When you hear it">Lifting off the throttle at high revs</td></tr><tr id="settings-sounds-around-the-engine-shift-crack"><td data-label="Setting"><strong>Shift Crack</strong></td><td data-label="What it does">Crack from the exhaust.</td><td data-label="When you hear it">Each gear change, softer on the way down</td></tr></tbody></table></div>
+<h3 id="settings-whole-game">Whole game</h3>
+<p>Set these from any script. They reset each time the game starts.</p>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">Normally</th></tr></thead><tbody><tr id="settings-whole-game-revaudiosettingsmastervolume"><td data-label="Setting"><strong>RevAudioSettings.MasterVolume</strong></td><td data-label="What it does">Volume of every Rev Engine, 0 to 1. Works on every platform, so use it for your sound slider.</td><td data-label="Normally">1</td></tr><tr id="settings-whole-game-revaudiosettingsfullqualitycars"><td data-label="Setting"><strong>RevAudioSettings.FullQualityCars</strong></td><td data-label="What it does">How many <em>Auto</em> cars get full quality.</td><td data-label="Normally">8 on PC and console, 3 on mobile and web</td></tr><tr id="settings-whole-game-revaudiosettingswebdelay"><td data-label="Setting"><strong>RevAudioSettings.WebDelay</strong></td><td data-label="What it does">Web only. Seconds of sound kept ready, 0.05 to 0.5. More survives longer freezes. Less reacts faster.</td><td data-label="Normally">0.1</td></tr></tbody></table></div>
+</section>
+<section data-page="your-own-car">
+<h2 id="your-own-car">Make your own car</h2>
+<h3 id="your-own-car-the-fast-way-change-an-included-car">The fast way: change an included car</h3>
+<ol><li>On a <strong>Rev Engine</strong>, pick the car closest to what you want.</li><li>Click <strong>Customize This Car</strong>. Your copy opens.</li><li>Press Play, tick <strong>Take Control</strong>, and change things while you listen. Changes are kept.</li></ol>
+<p>Change these first, in this order:</p>
+<ol><li><strong>Hits Per Turn</strong>: half the number of cylinders.</li><li><strong>Idle Rpm</strong> and <strong>Redline</strong>.</li><li><strong>Ring</strong>: longer for a deep, full car, shorter for a screaming one.</li><li><strong>Cylinder Levels</strong>: uneven for growl, all 1 for smooth.</li><li><strong>Pitch</strong>: raise the right end a little if it feels flat at high revs.</li></ol>
+<div class="table"><table><thead><tr><th scope="col">To make it</th><th scope="col">Change</th></tr></thead><tbody><tr><td data-label="To make it">Deeper</td><td data-label="Change">Lower the whole <strong>Pitch</strong> curve, raise <strong>Ring</strong></td></tr><tr><td data-label="To make it">Angrier</td><td data-label="Change">Raise <strong>Gain</strong>, make <strong>Cylinder Levels</strong> more uneven</td></tr><tr><td data-label="To make it">Smoother</td><td data-label="Change">Set <strong>Cylinder Levels</strong> to 1, lower <strong>Roughness</strong></td></tr><tr><td data-label="To make it">More like a turbo car</td><td data-label="Change">Raise <strong>Turbo</strong> and <strong>Intake</strong></td></tr><tr><td data-label="To make it">More like a race car</td><td data-label="Change">Lower <strong>Shift Time</strong>, raise <strong>Pops</strong> and <strong>Shift Crack</strong></td></tr></tbody></table></div>
+<h3 id="your-own-car-use-your-own-sound">Use your own sound</h3>
+<p>Rev Audio needs <strong>one single engine hit</strong>: one bang from one cylinder. Not a recording of a revving engine.</p>
+<h4 id="your-own-car-cut-a-good-hit">Cut a good hit</h4>
+<p>These steps use <a href="https://www.audacityteam.org/">Audacity</a>, which is free. Any sound editor works.</p>
+<ol><li>Open a recording of an engine at <strong>low, steady revs</strong>. The lower the revs, the easier it is to see single bangs. Use a recording you are allowed to use in your game.</li><li>Zoom in until you see the same shape repeat. Each repeat is one hit.</li><li>Select from just before one bang to just before it has died away. That is usually <strong>30 to 110 ms</strong>.</li><li>Fade out the end of the selection so that it finishes in silence. A sudden end clicks on every hit.</li><li>Mix to mono and export as WAV.</li></ol>
+<p>No recording? One drum hit, a cough or a hit on a metal bin can work too. Short, with a sharp start, is what matters.</p>
+<h4 id="your-own-car-put-it-in-a-car">Put it in a car</h4>
+<ol><li>Drag the WAV into your project.</li><li>Open your car sound and choose the WAV as its <strong>Engine Hit</strong>.</li><li>Press Play and tune it as above.</li></ol>
+<p>The hit is copied into the car sound and made as loud as it can go, so <strong>Gain</strong> means the same for every car. The clip itself isn't added to your game. If Unity can't read it, turn off <strong>Load In Background</strong> and any platform override in the clip's import settings. If you change the WAV later, choose it again.</p>
+<p>A stereo file is mixed to mono. Only the first second is used, and anything longer than 0.2 seconds shows a warning, because it is probably not a single hit.</p>
+<h3 id="your-own-car-load-a-hit-from-code">Load a hit from code</h3>
+<pre><code>var car = ScriptableObject.CreateInstance&lt;RevCarSound&gt;();
+car.SetHit(samples, 48000); // mono, values from -1 to 1
+engine.Sound = car;</code></pre>
+</section>
+<section data-page="connect-your-car">
+<h2 id="connect-your-car">Connect your car script</h2>
+<p>Set the values every frame, in <code>Update</code> or <code>FixedUpdate</code>. Values out of range are limited, and bad numbers (NaN) can't break the sound.</p>
+<p>If your car has a Rigidbody, set its <strong>Interpolate</strong> to <em>Interpolate</em>. Otherwise it moves in small jumps, which makes the pass-by effect less smooth.</p>
+<h3 id="connect-your-car-you-only-know-the-speed">You only know the speed</h3>
+<p><strong>RPM Source: Estimate from speed.</strong> Gears change by themselves. Set <strong>Top Speed</strong> on the component.</p>
+<pre><code>engine.Speed = body.linearVelocity.magnitude; // metres per second
+engine.Throttle = throttle;                   // 0 to 1</code></pre>
+<h3 id="connect-your-car-your-car-works-out-its-own-rpm">Your car works out its own RPM</h3>
+<p><strong>RPM Source: From my game.</strong></p>
+<pre><code>engine.Rpm = car.rpm;
+engine.Throttle = car.throttle;
+engine.Speed = car.speed;
+
+if (car.shiftedUp) engine.ShiftUp();     // the crack and the cut
+if (car.shiftedDown) engine.ShiftDown(); // the blip</code></pre>
+<p>Use the real RPM of the car sound: if the car sound idles at 5000 (F1) and your car idles at 900, the engine sounds switched off. Change <strong>Idle Rpm</strong> and <strong>Redline</strong> in a copy of the car sound to match your car.</p>
+<p>In this mode your game owns the RPM. <code>ShiftUp()</code> and <code>ShiftDown()</code> only make the sound of a gear change, so your RPM should drop or rise by itself.</p>
+<h3 id="connect-your-car-wheel-colliders">Wheel Colliders</h3>
+<p><strong>RPM Source: From my game.</strong></p>
+<pre><code>using RevAudio;
+using UnityEngine;
+
+public class WheelColliderCar : MonoBehaviour
+{
+    public RevEngine engine;
+    public Rigidbody body;
+    public WheelCollider drivenLeft, drivenRight;
+    public float[] ratios = { 3.1f, 2.3f, 1.8f, 1.45f, 1.2f, 1 };
+    public float finalDrive = 3.5f;
+
+    int gear;
+
+    // Call this from your own controls script.
+    public void Drive(float throttle)
+    {
+        RevCarSound car = engine.Sound;
+        float wheelRpm = Mathf.Abs(drivenLeft.rpm + drivenRight.rpm) / 2;
+        float rpm = Mathf.Max(wheelRpm * ratios[gear] * finalDrive, car.idleRpm);
+
+        if (rpm &gt; car.redline * 0.97f &amp;&amp; gear &lt; ratios.Length - 1) { gear++; engine.ShiftUp(); }
+        else if (rpm &lt; car.redline * 0.45f &amp;&amp; gear &gt; 0) { gear--; engine.ShiftDown(); }
+
+        engine.Rpm = rpm;
+        engine.Throttle = throttle;
+        engine.Speed = body.linearVelocity.magnitude;
+    }
+}</code></pre>
+<h3 id="connect-your-car-cars-without-a-rigidbody-such-as-ai-on-a-path">Cars without a Rigidbody, such as AI on a path</h3>
+<p><strong>RPM Source: Estimate from speed.</strong></p>
+<pre><code>Vector3 last;
+float speed, acceleration;
+
+void Start() =&gt; last = transform.position;
+
+void Update()
+{
+    if (Time.deltaTime &lt;= 0) return;
+    float measured = Vector3.Distance(transform.position, last) / Time.deltaTime;
+    speed = Mathf.SmoothDamp(speed, measured, ref acceleration, 0.3f); // evens out small jumps
+    engine.Speed = speed;
+    engine.Throttle = acceleration &gt; -2 ? 1 : 0; // off the throttle when clearly slowing down
+    last = transform.position;
+}</code></pre>
+<h3 id="connect-your-car-garage-or-menu">Garage or menu</h3>
+<p><strong>RPM Source: Rev from throttle</strong>, and under <strong>Advanced</strong>, <strong>Placement: Always close</strong>.</p>
+<pre><code>engine.Throttle = revButtonHeld ? 1 : 0;</code></pre>
+<p><code>ShiftUp()</code> and <code>ShiftDown()</code> work here too.</p>
+<h3 id="connect-your-car-cockpit-and-chase-cameras">Cockpit and chase cameras</h3>
+<pre><code>engine.Placement = cockpit ? RevPlacement.AlwaysClose : RevPlacement.InTheWorld;
+engine.Distance = cockpit ? 0.1f : 0.35f;</code></pre>
+<h3 id="connect-your-car-switch-the-engine-off-and-on">Switch the engine off and on</h3>
+<pre><code>engine.Rpm = 0;           // From my game: the engine fades out, wind stays
+engine.enabled = false;   // any mode: the whole car fades out</code></pre>
+<h3 id="connect-your-car-tunnel">Tunnel</h3>
+<pre><code>void OnTriggerEnter(Collider other)
+{
+    var engine = other.GetComponentInParent&lt;RevEngine&gt;();
+    if (engine != null) engine.Echo = 1;
+}
+
+void OnTriggerExit(Collider other)
+{
+    var engine = other.GetComponentInParent&lt;RevEngine&gt;();
+    if (engine != null) engine.Echo = 0.35f;
+}</code></pre>
+<h3 id="connect-your-car-show-the-gear-and-rpm">Show the gear and RPM</h3>
+<pre><code>label.text = $&quot;{engine.Rpm:0} RPM, gear {engine.Gear}&quot;;</code></pre>
+<p>With <strong>From my game</strong>, show your own car's gear instead. Rev Audio only counts the shifts you tell it about.</p>
+</section>
+<section data-page="platforms">
+<h2 id="platforms">Platforms and quality</h2>
+<p>The same sound code runs everywhere, so a car sounds the same on every platform.</p>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">PC</th><th scope="col">Mobile</th><th scope="col">Console</th><th scope="col">Web</th></tr></thead><tbody><tr><td data-label="">Live engine sound</td><td data-label="PC">Yes</td><td data-label="Mobile">Yes</td><td data-label="Console">Yes</td><td data-label="Web">Yes</td></tr><tr><td data-label="">Full quality cars on <em>Auto</em></td><td data-label="PC">8</td><td data-label="Mobile">3</td><td data-label="Console">8</td><td data-label="Web">3</td></tr><tr><td data-label="">Audio Mixer group</td><td data-label="PC">Yes</td><td data-label="Mobile">Yes</td><td data-label="Console">Yes</td><td data-label="Web">No</td></tr><tr><td data-label="">Extra delay</td><td data-label="PC">None</td><td data-label="Mobile">None</td><td data-label="Console">None</td><td data-label="Web">About 0.1 s</td></tr></tbody></table></div>
+<p>What has really been tested is listed in the <a href="https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/README.md#tested-on">README</a>. Consoles have not been tested, because that needs a developer kit.</p>
+<h3 id="platforms-quality">Quality</h3>
+<p>A <strong>Full</strong> car has everything. A <strong>Light</strong> car repeats fewer hits at once, and has no echo and only exhaust noise. It uses less than half the processing. At a distance you can't tell.</p>
+<p>On <em>Auto</em>, the cars nearest to the Audio Listener get full quality. A car changes over smoothly when it comes closer or falls back.</p>
+<p>Change how many:</p>
+<pre><code>RevAudioSettings.FullQualityCars = 4;</code></pre>
+<p>Set your player's car to <strong>Quality: Full</strong> if it must never drop to light.</p>
+<p>Rev Audio is made for 2 to 8 cars. For a bigger grid, turn off the Rev Engine on cars too far away to hear.</p>
+<h3 id="platforms-web">Web</h3>
+<ul><li><strong>Sound starts after the first click, tap or key.</strong> Every browser requires it. A "Click to start" screen solves this for your whole game.</li><li><strong>The page must be served over https</strong> (or localhost). That is normal on itch.io, Unity Play and similar.</li><li><strong>Mixer groups don't apply.</strong> Use each car's <code>Volume</code> and <code>RevAudioSettings.MasterVolume</code>. <code>AudioListener.volume</code> and <code>AudioListener.pause</code> do work.</li><li><strong>Long freezes make a short gap.</strong> Loading a scene is the usual reason. If you hear gaps while driving, raise the delay:</li></ul>
+<pre><code>RevAudioSettings.WebDelay = 0.2f; // more safety, reacts a little later</code></pre>
+<ul><li><strong>A hidden tab goes quiet</strong> and picks up again when the player comes back.</li></ul>
+<h3 id="platforms-mobile">Mobile</h3>
+<ul><li>Test on a real, cheap phone. Lower <code>FullQualityCars</code> if it crackles or gets hot.</li><li>iPhones: the ring switch on the side can mute the whole game.</li></ul>
+<h3 id="platforms-pausing">Pausing</h3>
+<p><code>Time.timeScale = 0</code> and <code>AudioListener.pause = true</code> both silence the engines, and they come back when you undo it. Disabling or destroying a car fades it out too, so it doesn't click.</p>
+</section>
+<section data-page="troubleshooting">
+<h2 id="troubleshooting">Fix a problem</h2>
+<h3 id="troubleshooting-no-sound-at-all">No sound at all</h3>
+<div class="table"><table><thead><tr><th scope="col">Check</th><th scope="col">Fix</th></tr></thead><tbody><tr><td data-label="Check">Is there a yellow message on the Rev Engine, or in the Console?</td><td data-label="Fix">It names the problem: no car chosen, or a car sound without an engine hit.</td></tr><tr><td data-label="Check">Is <strong>Mute Audio</strong> on in the Game window?</td><td data-label="Fix">Turn it off.</td></tr><tr><td data-label="Check">Does the scene have an active <strong>Audio Listener</strong>?</td><td data-label="Fix">Without one, Unity plays nothing. Add it to your camera.</td></tr><tr><td data-label="Check">Is the car further away than <strong>Silent Beyond</strong>?</td><td data-label="Fix">Raise it, or set <strong>Placement</strong> to <em>Always close</em> to test.</td></tr><tr><td data-label="Check">Is <strong>RPM Source</strong> on <em>From my game</em>, with an RPM well below <strong>Idle Rpm</strong>?</td><td data-label="Fix">That counts as engine off. Match <strong>Idle Rpm</strong> to your car.</td></tr><tr><td data-label="Check">Is <code>Time.timeScale</code> 0, or <code>AudioListener.pause</code> on?</td><td data-label="Fix">Both silence the engine on purpose, for pause menus.</td></tr><tr><td data-label="Check">On web: have you clicked or tapped the page?</td><td data-label="Fix">Browsers allow no sound before that.</td></tr></tbody></table></div>
+<h3 id="troubleshooting-it-sounds-wrong">It sounds wrong</h3>
+<div class="table"><table><thead><tr><th scope="col">You hear</th><th scope="col">Try</th></tr></thead><tbody><tr><td data-label="You hear">Ear inside the engine</td><td data-label="Try">Raise <strong>Distance</strong> and <strong>Echo</strong></td></tr><tr><td data-label="You hear">A toy or a chipmunk</td><td data-label="Try">Lower the right end of the <strong>Pitch</strong> curve</td></tr><tr><td data-label="You hear">A buzz or an electric razor</td><td data-label="Try">Make <strong>Cylinder Levels</strong> uneven, turn <strong>Randomize</strong> on, raise <strong>Exhaust</strong></td></tr><tr><td data-label="You hear">Harsh or distorted</td><td data-label="Try">Lower <strong>Gain</strong></td></tr><tr><td data-label="You hear">Thin</td><td data-label="Try">Raise <strong>Ring</strong>, lower the <strong>Pitch</strong> curve</td></tr><tr><td data-label="You hear">Mushy at high revs</td><td data-label="Try">Lower <strong>Ring</strong></td></tr><tr><td data-label="You hear">A click on every hit, with your own sound</td><td data-label="Try">Fade out the end of the hit before importing it</td></tr><tr><td data-label="You hear">Engine too quiet next to the wind</td><td data-label="Try">Raise <strong>Engine Level</strong>, lower <strong>Road And Wind</strong></td></tr><tr><td data-label="You hear">Wobbling at idle</td><td data-label="Try">Lower <strong>Random Amount</strong> or <strong>Roughness</strong></td></tr><tr><td data-label="You hear">Many cars together sound squashed</td><td data-label="Try">Lower <strong>Volume</strong> on each</td></tr></tbody></table></div>
+<h3 id="troubleshooting-it-behaves-wrong">It behaves wrong</h3>
+<div class="table"><table><thead><tr><th scope="col">Problem</th><th scope="col">Fix</th></tr></thead><tbody><tr><td data-label="Problem">Stays at idle</td><td data-label="Fix">Your script isn't setting the value that <strong>RPM Source</strong> needs. See <a href="#connect-your-car">Connect your car script</a>. Or <strong>Take Control</strong> is still ticked in the Test panel.</td></tr><tr><td data-label="Problem">Never reaches top gear, or gets there too early</td><td data-label="Fix">Set <strong>Top Speed</strong> to the car's real top speed, in metres per second</td></tr><tr><td data-label="Problem">Won't change down</td><td data-label="Fix">It would over-rev. Lift off first.</td></tr><tr><td data-label="Problem">First gear stops early</td><td data-label="Fix">Turn off <strong>Limit Rpm Per Gear</strong></td></tr><tr><td data-label="Problem">Note jumps when the camera cuts</td><td data-label="Fix">Jumps faster than 200 m/s are ignored. For slower ones set <strong>Pass By Effect</strong> to 0.</td></tr><tr><td data-label="Problem">My changes to a car vanished after an update</td><td data-label="Fix">You changed a car inside the package. Use <strong>Customize This Car</strong> first.</td></tr></tbody></table></div>
+<h3 id="troubleshooting-crackling">Crackling</h3>
+<ul><li><strong>Web:</strong> the game froze for longer than the sound kept ready. Raise <code>RevAudioSettings.WebDelay</code> to 0.2.</li><li><strong>Phone:</strong> lower <code>RevAudioSettings.FullQualityCars</code> to 1 or 2. Or set <strong>Edit &gt; Project Settings &gt; Audio &gt; DSP Buffer Size</strong> to <em>Best performance</em>.</li><li><strong>Everywhere:</strong> test in a build. The Editor is slower.</li></ul>
+<h3 id="troubleshooting-errors">Errors</h3>
+<div class="table"><table><thead><tr><th scope="col">Message</th><th scope="col">Fix</th></tr></thead><tbody><tr id="troubleshooting-errors-the"><td data-label="Message"><code>The type or namespace name &#x27;RevAudio&#x27; could not be found</code></td><td data-label="Fix">Your scripts use an assembly definition. Add <strong>RevAudio</strong> to its references.</td></tr><tr id="troubleshooting-errors-unity"><td data-label="Message"><code>Unity couldn&#x27;t read &#x27;…&#x27;</code> on an engine hit</td><td data-label="Fix">Save the sound as a 16-bit WAV</td></tr><tr><td data-label="Message">Installing fails with a Git error</td><td data-label="Fix">Install <a href="https://git-scm.com/downloads">Git</a>, then restart Unity Hub and Unity</td></tr></tbody></table></div>
+<p>Still stuck? <a href="https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/issues">Open an issue</a> with your Unity version, platform and what you hear.</p>
+</section>
+<section data-page="code">
+<h2 id="code">Code reference</h2>
+<p>Everything is in the <code>RevAudio</code> namespace. If your scripts use an assembly definition, add <strong>RevAudio</strong> to its references.</p>
+<h3 id="code-revengine">RevEngine</h3>
+<div class="table"><table><thead><tr><th scope="col">Member</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead><tbody><tr id="code-revengine-sound"><td data-label="Member"><code>Sound</code></td><td data-label="Type"><code>RevCarSound</code></td><td data-label="What it is">Which car. Can be changed while playing.</td></tr><tr id="code-revengine-rpm"><td data-label="Member"><code>Rpm</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">Set it with <em>From my game</em>. 0 is engine off. In the other modes setting it does nothing. Reads back the RPM being played.</td></tr><tr id="code-revengine-throttle"><td data-label="Member"><code>Throttle</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">0 to 1.</td></tr><tr id="code-revengine-speed"><td data-label="Member"><code>Speed</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">Metres per second. Negative counts as forward.</td></tr><tr id="code-revengine-shiftup"><td data-label="Member"><code>ShiftUp()</code></td><td data-label="Type"><code>bool</code></td><td data-label="What it is">Plays an upshift. False when it was refused: no higher gear, or a change is under way.</td></tr><tr id="code-revengine-shiftdown"><td data-label="Member"><code>ShiftDown()</code></td><td data-label="Type"><code>bool</code></td><td data-label="What it is">Plays a downshift. Also refused when it would over-rev the engine.</td></tr><tr id="code-revengine-gear"><td data-label="Member"><code>Gear</code></td><td data-label="Type"><code>int</code></td><td data-label="What it is">Current gear, from 1. Read only.</td></tr><tr id="code-revengine-gearcount"><td data-label="Member"><code>GearCount</code></td><td data-label="Type"><code>int</code></td><td data-label="What it is">Number of gears. Read only.</td></tr><tr id="code-revengine-maxrpm"><td data-label="Member"><code>MaxRpm</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">Highest RPM in the current gear. Read only.</td></tr><tr id="code-revengine-volume"><td data-label="Member"><code>Volume</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">0 to 1.</td></tr><tr id="code-revengine-distance"><td data-label="Member"><code>Distance</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">0 to 1.</td></tr><tr id="code-revengine-echo"><td data-label="Member"><code>Echo</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">0 to 1.</td></tr><tr id="code-revengine-randomize"><td data-label="Member"><code>Randomize</code></td><td data-label="Type"><code>bool</code></td><td data-label="What it is"></td></tr><tr id="code-revengine-rpmsource"><td data-label="Member"><code>RpmSource</code></td><td data-label="Type"><code>RevRpmSource</code></td><td data-label="What it is"><code>FromGame</code>, <code>EstimateFromSpeed</code> or <code>FromThrottle</code>.</td></tr><tr id="code-revengine-topspeed"><td data-label="Member"><code>TopSpeed</code></td><td data-label="Type"><code>float</code></td><td data-label="What it is">Metres per second.</td></tr><tr id="code-revengine-placement"><td data-label="Member"><code>Placement</code></td><td data-label="Type"><code>RevPlacement</code></td><td data-label="What it is"><code>InTheWorld</code> or <code>AlwaysClose</code>.</td></tr><tr id="code-revengine-quality"><td data-label="Member"><code>Quality</code></td><td data-label="Type"><code>RevQuality</code></td><td data-label="What it is"><code>Auto</code>, <code>Full</code> or <code>Light</code>.</td></tr></tbody></table></div>
+<p>With <em>From my game</em>, every gear change is accepted unless one is still playing, because your game decides. With <em>Estimate from speed</em>, gears change by themselves and a change you make by hand may be undone.</p>
+<h3 id="code-revcarsound">RevCarSound</h3>
+<p>A ScriptableObject. Its fields are the settings listed in <a href="#settings-car-sound">Every setting</a>, with the same names in code: <code>hitsPerTurn</code>, <code>idleRpm</code>, <code>redline</code>, <code>pitch</code>, <code>volume</code>, <code>ring</code>, <code>gain</code>, <code>engineLevel</code>, <code>cylinderLevels</code>, <code>roughness</code>, <code>gearRatios</code>, <code>shiftTime</code>, <code>revSpeed</code>, <code>limitRpmPerGear</code>, <code>firstGearLimit</code> and <code>noise</code>.</p>
+<div class="table"><table><thead><tr><th scope="col">Member</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead><tbody><tr id="code-revcarsound-sethit"><td data-label="Member"><code>SetHit(float[] mono, int rate)</code></td><td data-label="Type"></td><td data-label="What it is">Uses your own hit: mono, values from -1 to 1.</td></tr><tr id="code-revcarsound-hashit"><td data-label="Member"><code>HasHit</code></td><td data-label="Type"><code>bool</code></td><td data-label="What it is">False means it is silent.</td></tr></tbody></table></div>
+<p>Changing a car sound from code changes every car that uses it. In the Editor the change stays after you stop playing. To change only one car, use a copy:</p>
+<pre><code>engine.Sound = Instantiate(engine.Sound);
+engine.Sound.gain = 9;</code></pre>
+<h3 id="code-revnoisemix">RevNoiseMix</h3>
+<p>The type of <code>RevCarSound.noise</code>. Fields from 0 to 1: <code>exhaust</code>, <code>intake</code>, <code>turbo</code>, <code>gearbox</code>, <code>roadAndWind</code>, <code>pops</code>, <code>shiftCrack</code>.</p>
+<h3 id="code-revaudiosettings">RevAudioSettings</h3>
+<p>Static, for the whole game: <code>MasterVolume</code>, <code>FullQualityCars</code> and <code>WebDelay</code>. See <a href="#settings-whole-game">Whole game</a>.</p>
+<pre><code>RevAudioSettings.MasterVolume = slider.value;</code></pre>
+</section>
+  </main>
+</div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// Rev strip: a tenth of a second of engine
+const rpm = $('#rpm'), canvas = $('#wave');
+function draw() {
+  const r = +rpm.value, hits = r / 60 * 4, pitch = 1 + 0.35 * (r - 900) / 8100;
+  $('#rpmText').textContent = r + ' RPM';
+  $('#hits').textContent = Math.round(hits);
+  $('#pitch').textContent = pitch.toFixed(2) + '×';
+  const scale = devicePixelRatio || 1, w = canvas.width = canvas.clientWidth * scale, h = canvas.height = canvas.clientHeight * scale;
+  const c = canvas.getContext('2d'), css = getComputedStyle(document.documentElement);
+  c.strokeStyle = css.getPropertyValue(r > 8300 ? '--redline' : '--yellow');
+  c.lineWidth = 2 * scale; c.lineJoin = 'round'; c.beginPath();
+  for (let x = 0; x <= w; x += scale) {
+    const t = x / w * 0.1, since = t % (1 / hits);
+    let y = 0;
+    for (let k = 0; k < 6; k++) { const s = since + k / hits; if (s <= t) y += Math.sin(2 * Math.PI * 330 * pitch * s) * Math.exp(-s * 190) * Math.min(1, s * 3000); }
+    c.lineTo(x, h / 2 - y * h * 0.52);
+  }
+  c.stroke();
+}
+rpm.addEventListener('input', draw);
+addEventListener('resize', draw);
+draw();
+
+// Contents
+const headings = $$('main h2, main h3'), links = new Map();
+const list = document.createElement('ul');
+let sub;
+for (const h of headings) {
+  const a = Object.assign(document.createElement('a'), { href: '#' + h.id, textContent: h.textContent });
+  const li = document.createElement('li');
+  li.append(a);
+  links.set(h, a);
+  if (h.tagName === 'H2') { sub = document.createElement('ul'); sub.hidden = true; li.append(sub); list.append(li); a.sub = sub; }
+  else { sub.append(li); a.sub = sub; }
+}
+$('#nav').append(list);
+let marked;
+function mark() {
+  const now = headings.filter(h => h.getBoundingClientRect().top < 140).pop();
+  if (now === marked) return;
+  marked = now;
+  const page = now && now.closest('section').querySelector('h2');
+  for (const [h, a] of links) {
+    h === now || h === page ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    a.sub.hidden = !page || a.sub !== links.get(page).sub;
+  }
+  if (now && innerWidth > 896) links.get(now).scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+addEventListener('scroll', mark, { passive: true });
+mark();
+const side = $('.side'), menu = $('.menu');
+const open = on => { side.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); };
+menu.addEventListener('click', () => open(!side.classList.contains('open')));
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) open(false); });
+
+// Search: headings and named table rows, matching the whole row
+const topics = [...$$('main h2, main h3, main h4').map(h => ({ id: h.id, name: h.textContent, text: h.textContent, at: h })),
+  ...$$('main tbody tr').map((tr, i) => ({ id: tr.id || (tr.id = 'row-' + i), name: tr.cells[0].textContent, text: tr.textContent, at: tr }))]
+  .map(t => ({ ...t, page: t.at.closest('section').querySelector('h2').textContent, text: t.text.toLowerCase() }));
+const search = $('#search'), found = $('#found');
+search.addEventListener('input', () => {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  found.hidden = !words.length;
+  list.hidden = !!words.length;
+  const hits = topics.filter(t => words.every(w => t.text.includes(w)))
+    .sort((a, b) => words.every(w => b.name.toLowerCase().includes(w)) - words.every(w => a.name.toLowerCase().includes(w))).slice(0, 14);
+  found.replaceChildren();
+  if (!hits.length) { found.append(Object.assign(document.createElement('p'), { textContent: 'Nothing found. Try one shorter word.' })); return; }
+  const ul = document.createElement('ul');
+  for (const t of hits) {
+    const li = document.createElement('li'), a = Object.assign(document.createElement('a'), { href: '#' + t.id, textContent: t.name });
+    a.append(Object.assign(document.createElement('small'), { textContent: t.page }));
+    li.append(a); ul.append(li);
+  }
+  found.append(ul);
+});
+addEventListener('keydown', e => {
+  if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
+  if (e.key === 'Escape' && document.activeElement === search) { search.value = ''; search.dispatchEvent(new Event('input')); }
+});
+
+// Copy buttons. The old way of copying is needed because this page is opened as a file.
+for (const pre of $$('pre')) {
+  const box = Object.assign(document.createElement('div'), { className: 'code' }), b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy' });
+  pre.replaceWith(box);
+  box.append(b, pre);
+  b.addEventListener('click', () => {
+    getSelection().selectAllChildren(pre);
+    b.textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';
+    if (b.textContent === 'Copied') getSelection().removeAllRanges();
+    setTimeout(() => b.textContent = 'Copy', 1500);
+  });
+}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

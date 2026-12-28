@@ -88,7 +88,7 @@ namespace RevAudio
                 pos[count] = late * step[count];
                 random ^= random << 13; random ^= random >> 17; random ^= random << 5; // xorshift, -1..1 below
                 float cyl = cylinders == null || cylinders.Length == 0 ? 1 : cylinders[cylinder = (cylinder + 1) % cylinders.Length];
-                level[count] = cyl * (1 + roughness * (random / 2147483648f - 1));
+                level[count] = CarMixer.Safe(cyl, 0, 4) * (1 + roughness * (random / 2147483648f - 1));
                 count++;
             }
         }

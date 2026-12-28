@@ -9,7 +9,7 @@ namespace RevAudio
 
         readonly RevCarSound car;
         int gear, shifted;
-        float rpm, shiftLeft, shiftRpm, sinceShift = 1;
+        float rpm, shiftLeft, shiftRpm, trend, sinceShift = 1;
         bool up;
 
         public Drivetrain(RevCarSound car) { this.car = car; rpm = car.idleRpm; }
@@ -26,7 +26,7 @@ namespace RevAudio
         /// +1 or -1 once after each gear change, otherwise 0.
         public int TakeShift() { int s = shifted; shifted = 0; return s; }
 
-        float Ratio(int g) => car.gearRatios == null || car.gearRatios.Length == 0 ? 1 : Math.Max(0.01f, car.gearRatios[g]);
+        float Ratio(int g) => car.gearRatios == null || car.gearRatios.Length == 0 ? 1 : CarMixer.Safe(car.gearRatios[g], 0.01f, 100);
 
         float MaxRpmIn(int g) => car.limitRpmPerGear && GearCount > 1
             ? Math.Max(car.idleRpm, car.redline * (car.firstGearLimit + (1 - car.firstGearLimit) * g / (GearCount - 1)))
@@ -56,7 +56,7 @@ namespace RevAudio
             float before = rpm;
             if (!float.IsNaN(gameRpm)) rpm = Math.Max(0, Math.Min(gameRpm, car.redline * 1.1f));
             shiftLeft -= dt;
-            Falling = shiftLeft <= 0 && rpm < before;
+            Watch(before, dt);
         }
 
         /// Only the throttle is known: the engine revs by itself.
@@ -70,7 +70,7 @@ namespace RevAudio
                 float speed = car.revSpeed * (target > rpm ? Ratio(Gear - 1) / Ratio(0) : 1); // higher gears pull more slowly
                 rpm = Towards(rpm, target, speed * dt);
             }
-            Falling = shiftLeft <= 0 && rpm < before;
+            Watch(before, dt);
         }
 
         /// Only the speed is known: RPM follows the gears, which change by themselves.
@@ -92,11 +92,19 @@ namespace RevAudio
             }
             shiftRpm = Wanted(g);
             if (!Slide(dt)) rpm = Towards(rpm, Wanted(g), car.revSpeed * 4 * dt); // hides jerky speed values
-            Falling = shiftLeft <= 0 && rpm < before;
+            Watch(before, dt);
 
             float RpmIn(int i) => car.redline * share * Ratio(i) / top;
             // The clutch slips when pulling away, so the engine revs before the car moves.
             float Wanted(int i) => Math.Min(car.redline, Math.Max(RpmIn(i), car.idleRpm + (i == 0 ? 0.25f * throttle * (car.redline - car.idleRpm) : 0)));
+        }
+
+        // Falling needs a steady drop, or tiny wobbles in the game's numbers would set off pops all the time.
+        void Watch(float before, float dt)
+        {
+            if (dt <= 0) return;
+            trend = shiftLeft > 0 ? 0 : trend + ((rpm - before) / dt - trend) * Math.Min(1, dt * 8);
+            Falling = trend < -0.03f * car.redline;
         }
 
         bool Slide(float dt)

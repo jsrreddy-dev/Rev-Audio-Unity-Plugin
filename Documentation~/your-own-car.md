@@ -44,7 +44,7 @@ No recording? One drum hit, a cough or a hit on a metal bin can work too. Short,
 2. Open your car sound and choose the WAV as its **Engine Hit**.
 3. Press Play and tune it as above.
 
-The hit is copied into the car sound and made as loud as it can go, so **Gain** means the same for every car. Your clip's import settings don't matter, and the clip isn't added to your game. If you change the WAV later, choose it again.
+The hit is copied into the car sound and made as loud as it can go, so **Gain** means the same for every car. The clip itself isn't added to your game. If Unity can't read it, turn off **Load In Background** and any platform override in the clip's import settings. If you change the WAV later, choose it again.
 
 A stereo file is mixed to mono. Only the first second is used, and anything longer than 0.2 seconds shows a warning, because it is probably not a single hit.
 

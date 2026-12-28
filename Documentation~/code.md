@@ -35,7 +35,7 @@ A ScriptableObject. Its fields are the settings listed in [Every setting](settin
 | `SetHit(float[] mono, int rate)` | | Uses your own hit: mono, values from -1 to 1. |
 | `HasHit` | `bool` | False means it is silent. |
 
-Changing a car sound from code changes every car that uses it. In the Editor the change is also saved to the file. To change only one car, use a copy:
+Changing a car sound from code changes every car that uses it. In the Editor the change stays after you stop playing. To change only one car, use a copy:
 
 ```csharp
 engine.Sound = Instantiate(engine.Sound);

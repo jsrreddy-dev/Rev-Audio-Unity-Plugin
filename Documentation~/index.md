@@ -1,14 +1,19 @@
 # Rev Audio guide
 
 1. **Quick start** (this page)
-2. [Every setting](settings.md): what it does and what you hear
-3. [Make your own car](your-own-car.md)
-4. [Connect your car script](connect-your-car.md)
-5. [Platforms and quality](platforms.md)
-6. [Fix a problem](troubleshooting.md)
-7. [Code reference](code.md)
+2. [Install](install.md)
+3. [Every setting](settings.md): what it does and what you hear
+4. [Make your own car](your-own-car.md)
+5. [Connect your car script](connect-your-car.md)
+6. [Platforms and quality](platforms.md)
+7. [Fix a problem](troubleshooting.md)
+8. [Code reference](code.md)
+
+In Unity, **Help > Rev Audio Guide** opens all of this as one searchable page. It works offline.
 
 ## Quick start
+
+Not installed yet? See [Install](install.md).
 
 ### 1. Hear a car
 

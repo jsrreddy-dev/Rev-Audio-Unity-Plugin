@@ -134,6 +134,24 @@ namespace RevAudio.Tests
         }
 
         [Test]
+        public void WobblyRpmIsNotLiftingOff()
+        {
+            var d = new Drivetrain(car);
+            Run(1, () => d.FollowRpm(6000, Dt));
+            for (int i = 0; i < 300; i++) { d.FollowRpm(6000 + (i % 2 == 0 ? 10 : -10), Dt); Assert.IsFalse(d.Falling); }
+            for (int i = 0; i < 10; i++) d.FollowRpm(6000 - i * 50, Dt);
+            Assert.IsTrue(d.Falling, "a real drop is noticed");
+        }
+
+        [Test]
+        public void BadGearRatiosAreSafe()
+        {
+            car.gearRatios = new[] { float.NaN, 0, -3, float.PositiveInfinity };
+            var d = new Drivetrain(car);
+            for (int i = 0; i < 300; i++) { d.FreeRev(1, Dt); d.FollowSpeed(i, 80, 1, Dt); d.Shift(1); Assert.That(d.Rpm, Is.InRange(0, 8800)); }
+        }
+
+        [Test]
         public void EmptyGearListBehavesAsOneGear()
         {
             foreach (var none in new[] { null, new float[0] })

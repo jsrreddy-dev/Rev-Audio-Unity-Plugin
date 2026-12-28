@@ -15,6 +15,10 @@ Needs Unity 6000.0 or newer.
 
 ## Install
 
+Pick one way.
+
+### Package Manager, with the Git link
+
 1. In Unity, open **Window > Package Manager** (**Window > Package Management > Package Manager** in newer versions).
 2. Click **+**, then **Install package from git URL**.
 3. Paste this and click **Install**:
@@ -23,7 +27,15 @@ Needs Unity 6000.0 or newer.
 https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin.git
 ```
 
-Unity needs [Git](https://git-scm.com/downloads) on your computer for this.
+This needs [Git](https://git-scm.com/downloads) on your computer.
+
+### Package file, without Git
+
+1. Download the `.unitypackage` file from the [latest release](https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/releases/latest).
+2. In Unity, choose **Assets > Import Package > Custom Package** and pick the file.
+3. Leave everything ticked and click **Import**.
+
+Updating and removing are covered in [Install](Documentation~/install.md).
 
 ## Quick start
 
@@ -54,17 +66,19 @@ With **RPM Source** set to **Estimate from speed**, that is all it needs. If you
 
 ## Demo
 
-In the Package Manager, select **Rev Audio**, open **Samples**, and import **Demo**. Open the scene *Rev Audio Demo* and press Play.
+With the Git link: in the Package Manager, select **Rev Audio**, open **Samples**, and import **Demo**. The package file already includes it, in *Assets/Samples*. Open the scene *Rev Audio Demo* and press Play.
 
 ## Guide
 
-**[Read the full guide](Documentation~/index.md)**: every setting, making your own car, connecting your car script, each platform, and fixing problems.
+In Unity, choose **Help > Rev Audio Guide**. It opens in your browser and works offline.
+
+**[Read it on GitHub](Documentation~/index.md)**: every setting, making your own car, connecting your car script, each platform, and fixing problems.
 
 ## Tested on
 
 | | |
 |---|---|
-| Unity | 6000.7 (Editor) |
+| Unity | 6000.3 and 6000.7 |
 | Windows build | 8 cars for 60 seconds, no missed sound |
 | Web build | Chromium browser on a PC, 8 cars for 60 seconds, no missed sound |
 | Android | Builds. Not tried on a phone yet |

@@ -1,6 +1,8 @@
 # Connect your car script
 
-Set the values every frame, in `Update` or `FixedUpdate`. Bad numbers (NaN) are ignored, and values out of range are limited, so they can't break the sound.
+Set the values every frame, in `Update` or `FixedUpdate`. Values out of range are limited, and bad numbers (NaN) can't break the sound.
+
+If your car has a Rigidbody, set its **Interpolate** to *Interpolate*. Otherwise it moves in small jumps, which makes the pass-by effect less smooth.
 
 ## You only know the speed
 
@@ -69,15 +71,17 @@ public class WheelColliderCar : MonoBehaviour
 
 ```csharp
 Vector3 last;
+float speed, acceleration;
 
 void Start() => last = transform.position;
 
 void Update()
 {
     if (Time.deltaTime <= 0) return;
-    float speed = Vector3.Distance(transform.position, last) / Time.deltaTime;
-    engine.Throttle = speed > engine.Speed ? 1 : 0; // speeding up or slowing down
+    float measured = Vector3.Distance(transform.position, last) / Time.deltaTime;
+    speed = Mathf.SmoothDamp(speed, measured, ref acceleration, 0.3f); // evens out small jumps
     engine.Speed = speed;
+    engine.Throttle = acceleration > -2 ? 1 : 0; // off the throttle when clearly slowing down
     last = transform.position;
 }
 ```

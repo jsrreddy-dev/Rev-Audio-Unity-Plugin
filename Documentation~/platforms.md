@@ -47,4 +47,4 @@ RevAudioSettings.WebDelay = 0.2f; // more safety, reacts a little later
 
 ## Pausing
 
-`Time.timeScale = 0` and `AudioListener.pause = true` both fade the engines out, and they come back when you undo it. Disabling or destroying a car fades it out too, so it doesn't click.
+`Time.timeScale = 0` and `AudioListener.pause = true` both silence the engines, and they come back when you undo it. Disabling or destroying a car fades it out too, so it doesn't click.

@@ -40,6 +40,16 @@ namespace RevAudio.Tests
         }
 
         [Test]
+        public void GuideHtmlIsUpToDate()
+        {
+            string docs = Path.Combine(Root, "Documentation~");
+            var files = Directory.GetFiles(docs, "*.md").OrderBy(Path.GetFileName, StringComparer.Ordinal).Append(Path.Combine(docs, "guide", "build.py")).Append(Path.Combine(docs, "guide", "template.html"));
+            byte[] all = System.Text.Encoding.UTF8.GetBytes(string.Concat(files.Select(f => File.ReadAllText(f).Replace("\r\n", "\n"))));
+            string hash = BitConverter.ToString(System.Security.Cryptography.SHA256.Create().ComputeHash(all)).Replace("-", "").ToLowerInvariant();
+            StringAssert.Contains(hash, File.ReadAllText(RevAudioMenu.GuidePath), "Run: python Documentation~/guide/build.py");
+        }
+
+        [Test]
         public void EveryLinkInTheGuideWorks()
         {
             var pages = Directory.GetFiles(Path.Combine(Root, "Documentation~"), "*.md").Append(Path.Combine(Root, "README.md"));

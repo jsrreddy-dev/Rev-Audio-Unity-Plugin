@@ -12,7 +12,8 @@ namespace RevAudio
         static readonly List<RevEngine> engines = new List<RevEngine>();
         static readonly List<CarOutput> outputs = new List<CarOutput>();
         static AudioListener listener;
-        static float nextLook, nextRank;
+        static float nextRank;
+        static int lookedAt;
         static bool quitting;
 
         internal static IReadOnlyList<CarOutput> Outputs => outputs;
@@ -24,7 +25,8 @@ namespace RevAudio
             engines.Clear();
             outputs.Clear();
             listener = null;
-            nextLook = nextRank = 0;
+            nextRank = 0;
+            lookedAt = -1;
             quitting = false;
         }
 
@@ -53,20 +55,21 @@ namespace RevAudio
             if (output != null) output.Release();
         }
 
-        /// The active Audio Listener, or null. Looks again at most twice a second.
+        /// The active Audio Listener, or null. Looks again at most once a frame.
         public static AudioListener Listener
         {
             get
             {
                 if (listener != null && listener.isActiveAndEnabled) return listener;
                 listener = null;
-                if (Time.unscaledTime < nextLook) return null;
-                nextLook = Time.unscaledTime + 0.5f;
-                var found = FindAnyObjectByType<AudioListener>();
-                if (found != null && !found.isActiveAndEnabled)
-                    found = Camera.main != null ? Camera.main.GetComponent<AudioListener>() : null;
-                if (found != null && found.isActiveAndEnabled) listener = found;
-                return listener;
+                if (Time.frameCount == lookedAt) return null;
+                lookedAt = Time.frameCount;
+                // Games often keep one listener per camera and switch them on and off, so check each one.
+#pragma warning disable CS0618 // the replacement doesn't exist in Unity 6000.3
+                foreach (var found in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+#pragma warning restore CS0618
+                    if (found.isActiveAndEnabled) return listener = found;
+                return null;
             }
         }
 

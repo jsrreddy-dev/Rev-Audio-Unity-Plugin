@@ -123,7 +123,7 @@ namespace RevAudio.Tests
         }
 
         [Test]
-        public void AllNoiseOffIsSilent() => Assert.Less(Render(new CarMixer(Quiet(), Rate), State(Quiet(), 1), 1).Max(), 1e-6f);
+        public void AllNoiseOffIsSilent() => Assert.Less(Render(new CarMixer(Quiet(), Rate), State(Quiet(), 1), 1).Max(Math.Abs), 1e-6f);
 
         [TestCase("exhaust"), TestCase("intake"), TestCase("turbo"), TestCase("gearbox"), TestCase("roadAndWind"), TestCase("pops")]
         public void EachNoiseLayerIsAudibleAlone(string layer)
@@ -240,6 +240,74 @@ namespace RevAudio.Tests
             bad.HitsPerSecond = bad.Pitch = bad.EngineLevel = bad.Level = bad.Pan = bad.Echo = bad.Muffle = bad.Speed = bad.Rpm = float.NaN;
             Assert.IsTrue(Render(mixer, bad, 0.2f).All(v => !float.IsNaN(v)));
             Assert.Greater(Meter.Level(Render(mixer, State(car, 0.5f), 1)), -20);
+        }
+
+        [Test]
+        public void BadNumbersInTheCarSoundRecover([Values("ring", "gain", "engineLevel", "cylinderLevels", "noise", "null noise")] string field)
+        {
+            var good = Car("GT3");
+            var car = UnityEngine.Object.Instantiate(good);
+            var mixer = new CarMixer(car, Rate);
+            if (field == "ring") car.ring = float.NaN;
+            if (field == "gain") car.gain = float.NaN;
+            if (field == "engineLevel") car.engineLevel = float.NaN;
+            if (field == "cylinderLevels") car.cylinderLevels = new[] { float.NaN };
+            if (field == "noise") car.noise = new RevNoiseMix { exhaust = float.NaN, intake = float.NaN, turbo = float.NaN, gearbox = float.NaN, roadAndWind = float.NaN, pops = float.NaN };
+            if (field == "null noise") car.noise = null;
+            Assert.IsTrue(Render(mixer, State(car, 1), 0.2f).All(v => !float.IsNaN(v)));
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(good), car);
+            Assert.Greater(Meter.Level(Render(mixer, State(car, 0.5f), 1)), -20);
+        }
+
+        [Test]
+        public void SwitchingTheEngineOffFadesOut([Values("F1", "NASCAR")] string name)
+        {
+            var car = Car(name);
+            var mixer = new CarMixer(car, Rate);
+            var state = State(car, 0);
+            var x = Render(mixer, state, 1).ToList();
+            float normal = Enumerable.Range(2, x.Count - 2).Max(i => Math.Abs(x[i] - x[i - 2]));
+            state.Running = 0; state.HitsPerSecond = 0; state.Rpm = 0; state.Speed = 0;
+            var off = Render(mixer, state, 0.5f, 0);
+            x = x.Skip(x.Count - 2).Concat(off).ToList();
+            Assert.LessOrEqual(Enumerable.Range(2, x.Count - 2).Max(i => Math.Abs(x[i] - x[i - 2])), normal * 1.1f, "no click");
+            Assert.Greater(Meter.Level(off.Take(Rate / 100 * 2).ToArray()), -50, "still audible in the first 10 ms");
+            Assert.Less(Meter.Level(off.Skip(off.Length - 4096).ToArray()), -70);
+        }
+
+        [Test]
+        public void SameHitAtANewRateIsNoticed()
+        {
+            var car = ScriptableObject.CreateInstance<RevCarSound>();
+            car.SetHit(Ring(), 44100);
+            var before = car.Hit;
+            car.SetHit(Ring(), 48000);
+            Assert.AreNotSame(before, car.Hit);
+        }
+
+        // Physics moves cars 50 times a second, whatever the frame rate.
+        [Test]
+        public void PassByEffectIsRightAtAnyFrameRate([Values(30, 60, 144, 240)] int fps, [Values(20f, 60f, 80f)] float speed)
+        {
+            var passBy = new PassBy();
+            float lo = 9, hi = 0;
+            for (int i = 0; i < fps * 2; i++)
+            {
+                double physicsTime = Math.Floor((double)i / fps * 50) / 50;
+                float ratio = passBy.Step((float)(500 - speed * physicsTime), 1, 1f / fps, 0.02f);
+                if (i > fps) { lo = Math.Min(lo, ratio); hi = Math.Max(hi, ratio); }
+            }
+            float right = 343 / (343 - speed);
+            Assert.AreEqual(right, lo, 0.012f);
+            Assert.AreEqual(right, hi, 0.012f);
+        }
+
+        [Test]
+        public void TeleportingDoesNotJumpThePitch()
+        {
+            var passBy = new PassBy();
+            for (int i = 0; i < 60; i++) passBy.Step(100, 1, 1 / 60f, 0.02f);
+            Assert.AreEqual(1, passBy.Step(20, 1, 1 / 60f, 0.02f), 0.001f);
         }
 
         [Test]

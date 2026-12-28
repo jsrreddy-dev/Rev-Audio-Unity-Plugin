@@ -4,6 +4,7 @@ using UnityEngine;
 namespace RevAudio
 {
     /// Everything that makes one car sound the way it does. Many cars can share one.
+    [HelpURL("https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/Documentation~/settings.md#car-sound")]
     [CreateAssetMenu(menuName = "Rev Audio/Car Sound", fileName = "New Car Sound")]
     public class RevCarSound : ScriptableObject
     {
@@ -83,7 +84,7 @@ namespace RevAudio
             }
             samples = bytes;
             sampleRate = rate;
-            recheck = true;
+            decoded = null;
         }
 
         void OnValidate()

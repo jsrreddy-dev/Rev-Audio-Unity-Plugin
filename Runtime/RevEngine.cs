@@ -21,14 +21,16 @@ namespace RevAudio
 
     /// Add this to a car, choose a car sound, and tell it what the car is doing.
     [AddComponentMenu("Audio/Rev Engine")]
+    [HelpURL("https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/Documentation~/settings.md#rev-engine")]
     [DefaultExecutionOrder(1000)] // after the game has moved its cars
     [DisallowMultipleComponent]
     public class RevEngine : MonoBehaviour
     {
-        const float SpeedOfSound = 343, FastestRoadNoise = 80, Teleport = 200;
+        const float FastestRoadNoise = 80;
 
         [Tooltip("Which car this is. Pick one that comes with Rev Audio, or make your own.")]
         [SerializeField] RevCarSound sound;
+        [Tooltip("Loudness of this car.")]
         [Range(0, 1), SerializeField] float volume = 1;
         [Tooltip("Where the RPM comes from.\nFrom my game: your script sets Rpm.\nEstimate from speed: your script sets Speed, and gears change by themselves.\nRev from throttle: your script only sets Throttle.")]
         [SerializeField] RevRpmSource rpmSource = RevRpmSource.FromGame;
@@ -59,7 +61,8 @@ namespace RevAudio
         CarOutput output;
         Drivetrain drivetrain;
         RevCarSound builtFor;
-        float gameRpm = float.NaN, throttle, speed, seed, doppler = 1, lastMetres = -1;
+        float gameRpm = float.NaN, throttle, speed, seed, doppler = 1;
+        PassBy passBy;
         bool warned;
 
         // Test panel in the Inspector.
@@ -117,7 +120,7 @@ namespace RevAudio
         {
             seed = UnityEngine.Random.value * 1000; // so two cars don't wander together
             doppler = 1;
-            lastMetres = -1;
+            passBy = default;
             output = RevAudioHost.Add(this);
         }
 
@@ -130,7 +133,11 @@ namespace RevAudio
         void LateUpdate()
         {
             if (output == null) return;
-            if (!Prepare()) { output.SetMixer(null); return; }
+            if (!Prepare())
+            {
+                if (output != null) output.SetMixer(null);
+                return;
+            }
 
             float dt = Time.deltaTime, pedal = throttle;
             if (Testing) drivetrain.FreeRev(pedal = TestThrottle, dt);
@@ -140,7 +147,7 @@ namespace RevAudio
 
             float rpm = drivetrain.Rpm, rev = Mathf.InverseLerp(sound.idleRpm, sound.redline, rpm);
             int shifted = drivetrain.TakeShift();
-            if (shifted != 0) output.Mixer.Crack(sound.noise.shiftCrack * (shifted > 0 ? 1 : 0.5f) * Mathf.Clamp01(rpm / sound.redline));
+            if (shifted != 0) output.Mixer.Crack(CarMixer.Safe(sound.noise?.shiftCrack ?? 0, 0, 1) * (shifted > 0 ? 1 : 0.5f) * Mathf.Clamp01(rpm / sound.redline));
 
             // Engines hunt around at idle and steady up as they rev, so fade to a quarter at redline.
             float amount = randomize ? randomAmount * Mathf.Lerp(1, 0.25f, rev) : 0;
@@ -172,10 +179,18 @@ namespace RevAudio
         // Builds what is needed for the current car sound and sample rate. False when there is nothing to play.
         bool Prepare()
         {
+            if (builtFor != null && builtFor != sound)
+            {
+                // A new output for the new car, so the old one fades out instead of being cut off.
+                RevAudioHost.Remove(this, output);
+                output = RevAudioHost.Add(this);
+                builtFor = null;
+                if (output == null) return false;
+            }
             if (sound == null || !sound.HasHit)
             {
                 if (!warned) Debug.LogWarning(sound == null
-                    ? $"Rev Engine on '{name}' has no car sound, so it is silent. Choose one in its Sound field."
+                    ? $"Rev Engine on '{name}' has no car sound, so it is silent. Choose one in its Car Sound field."
                     : $"Car sound '{sound.name}' has no engine hit, so it is silent. Select it and choose an Engine Hit.", this);
                 warned = true;
                 builtFor = null;
@@ -203,7 +218,7 @@ namespace RevAudio
             pan = far = 0;
             Metres = 0;
             var ear = RevAudioHost.Listener;
-            if (ear == null || placement == RevPlacement.AlwaysClose) { doppler = 1; lastMetres = -1; return; }
+            if (ear == null || placement == RevPlacement.AlwaysClose) { doppler = 1; passBy = default; return; }
 
             Vector3 local = ear.transform.InverseTransformDirection(transform.position - ear.transform.position);
             float metres = Metres = local.magnitude;
@@ -211,12 +226,7 @@ namespace RevAudio
             // Centred when on top of the car, so a chase camera doesn't swing it from ear to ear.
             pan = metres < 0.01f ? 0 : local.x / metres * Mathf.Clamp01(metres / fullVolumeWithin);
 
-            if (dt <= 0) return;
-            float closing = lastMetres < 0 ? 0 : (lastMetres - metres) / dt;
-            lastMetres = metres;
-            if (Mathf.Abs(closing) > Teleport) closing = 0;
-            float target = SpeedOfSound / (SpeedOfSound - closing * passByEffect);
-            doppler = Mathf.Lerp(doppler, target, 1 - Mathf.Exp(-10 * dt)); // smooths uneven frames
+            doppler = passBy.Step(metres, passByEffect, dt, Time.fixedDeltaTime);
         }
 
         /// loudness: 1 up close, halving with each doubling of distance, 0 at the limit. far: 0 to 1, how muffled.

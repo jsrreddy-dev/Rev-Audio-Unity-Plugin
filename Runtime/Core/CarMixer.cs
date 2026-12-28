@@ -15,14 +15,15 @@ namespace RevAudio
     /// Turns one car's state into finished stereo sound. Allocates nothing while rendering.
     internal sealed class CarMixer
     {
-        const float SwitchSeconds = 0.25f;
+        const float SwitchSeconds = 0.25f, StallSeconds = 0.15f;
 
         readonly RevCarSound car;
         readonly int rate;
         readonly EngineVoice engine;
         readonly NoiseLayers noise;
         readonly Surroundings surroundings;
-        float detail = -1;
+        readonly RevNoiseMix noNoise = new RevNoiseMix { exhaust = 0, intake = 0, turbo = 0, gearbox = 0, roadAndWind = 0, pops = 0, shiftCrack = 0 };
+        float detail = -1, running = -1;
 
         public readonly float[] Hit;
         public int Rate => rate;
@@ -51,18 +52,22 @@ namespace RevAudio
                 s.Echo = 0; // fades with the car instead of being cut off
             }
 
-            float to = s.Light ? 0 : 1, change = frames / (rate * SwitchSeconds);
-            detail = detail < 0 ? to : detail < to ? Math.Min(to, detail + change) : Math.Max(to, detail - change);
+            detail = Towards(detail, s.Light ? 0 : 1, frames / (rate * SwitchSeconds));
+            bool wasRunning = running > 0; // one more piece after it stops, so the last bit fades too
+            s.Running = running = Towards(running, s.Running, frames / (rate * StallSeconds));
 
-            if (engine != null && s.Running > 0)
-                engine.Render(stereo, frames, s.HitsPerSecond, s.Pitch, car.gain * s.EngineLevel * s.Running, car.ring,
-                    s.Steady ? 0 : car.roughness, car.cylinderLevels,
-                    (int)(EngineVoice.LightRepeats + (EngineVoice.MaxRepeats - EngineVoice.LightRepeats) * detail), car.engineLevel);
-            noise.Render(stereo, frames, car.noise, s, detail);
+            if (engine != null && (s.Running > 0 || wasRunning))
+                engine.Render(stereo, frames, s.HitsPerSecond, s.Pitch, Safe(car.gain, 0, 100) * s.EngineLevel * s.Running, Safe(car.ring, 0.002f, 2),
+                    s.Steady ? 0 : Safe(car.roughness, 0, 1), car.cylinderLevels,
+                    (int)(EngineVoice.LightRepeats + (EngineVoice.MaxRepeats - EngineVoice.LightRepeats) * detail), Safe(car.engineLevel, 0, 1));
+            noise.Render(stereo, frames, car.noise ?? noNoise, s, detail);
             Limit(stereo, frames);
             surroundings.Apply(stereo, frames, s.Level, s.Pan, s.Muffle, s.Echo * detail);
             Limit(stereo, frames);
         }
+
+        // Below 0 means not started yet, so go straight there.
+        static float Towards(float from, float to, float step) => from < 0 ? to : from < to ? Math.Min(to, from + step) : Math.Max(to, from - step);
 
         // Untouched below 0.7, then rounds off so layers can't clip together.
         internal static void Limit(float[] stereo, int frames)

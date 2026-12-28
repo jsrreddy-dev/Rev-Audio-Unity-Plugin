@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rev-audio-sources" content="{{sources}}">
+<title>Rev Audio guide</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --green: #0f3d2e; --green-lift: #1b5341; --on-green: #eef5f0; --on-green-soft: #a9c6b8;
+  --yellow: #f4c62b; --redline: #d8402f;
+  --page: #ffffff; --ink: #17231e; --soft: #51625a; --line: #d5dfd9; --tint: #eff5f1; --link: #0b6b4a;
+  --head: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --green: #0b2f23; --green-lift: #17493a; --page: #15201b; --ink: #e4ece7; --soft: #a3b4ab; --line: #2f4038; --tint: #1d2b25; --link: #7fd1ae; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--text); display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); }
+a { color: var(--link); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 2px; }
+
+/* Sidebar */
+.side { background: var(--green); color: var(--on-green); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; }
+.brand { font: 600 1.6rem/1.1 var(--head); color: inherit; text-decoration: none; display: block; padding: 0 .75rem; }
+.side label { display: block; padding: 1.25rem .75rem .35rem; font-size: .9rem; color: var(--on-green-soft); }
+.side input { width: calc(100% - 1.5rem); margin: 0 .75rem; padding: .55rem .7rem; font: inherit; color: var(--on-green); background: var(--green-lift); border: 1px solid #ffffff2e; border-radius: 4px; }
+.side input::placeholder { color: var(--on-green-soft); opacity: 1; }
+.side ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+.side li a { display: block; padding: .4rem .75rem; color: var(--on-green); text-decoration: none; border-left: 4px solid transparent; }
+.side li a:hover { background: var(--green-lift); }
+.side li a[aria-current] { border-color: var(--yellow); background: var(--green-lift); font-weight: 600; }
+.side ul ul { margin: 0 0 .5rem; }
+.side ul ul a { padding-left: 1.5rem; font-size: .92rem; color: var(--on-green-soft); }
+.side ul ul a[aria-current] { font-weight: 400; color: var(--on-green); }
+#found small { display: block; color: var(--on-green-soft); }
+#found p { padding: 0 .75rem; color: var(--on-green-soft); }
+[hidden] { display: none !important; }
+
+/* Rev strip */
+.hero { background: var(--green); color: var(--on-green); padding: 3rem clamp(1.25rem, 5vw, 4rem) 2.25rem; }
+.hero h1 { font: 600 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--head); margin: 0 0 .75rem; max-width: 18ch; text-wrap: balance; }
+.hero p { margin: 0; max-width: 56ch; color: var(--on-green-soft); }
+.hero canvas { display: block; width: 100%; height: 9rem; margin-top: 1.5rem; }
+.rev { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: .5rem 2.5rem; align-items: end; max-width: 60rem; }
+.rev label { font: 600 1.5rem/1.2 var(--head); font-variant-numeric: tabular-nums; }
+.rev input { width: 100%; height: 2rem; margin: .25rem 0 0; accent-color: var(--yellow); }
+.rev dl { display: flex; gap: 2.5rem; margin: 0; }
+.rev dt { font-size: .9rem; color: var(--on-green-soft); }
+.rev dd { margin: 0; font: 600 1.5rem/1.3 var(--head); font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+
+/* Pages */
+main { padding: 0 clamp(1.25rem, 5vw, 4rem) 5rem; }
+section { max-width: 60rem; padding-top: 3.5rem; }
+section + section { margin-top: 3.5rem; border-top: 1px solid var(--line); }
+p, li { max-width: 70ch; }
+h2, h3, h4 { font-family: var(--head); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 2.3rem; margin: 0 0 1rem; }
+h3 { font-size: 1.6rem; margin: 2.75rem 0 .75rem; }
+h4 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+li + li { margin-top: .3rem; }
+code { font: .9em/1.5 var(--mono); background: var(--tint); padding: .1em .3em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--tint); border-left: 4px solid var(--green-lift); padding: 1rem 1.1rem; margin: 1rem 0 1.5rem; overflow-x: auto; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.code { position: relative; }
+.code button { position: absolute; z-index: 1; top: .5rem; right: .5rem; font: .85rem/1 var(--text); padding: .45rem .7rem; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.table { overflow-x: auto; margin: 1rem 0 1.75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .96rem; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); }
+th { color: var(--soft); font-weight: 600; }
+td:first-child { min-width: 10.5rem; }
+tr:target td, :is(h3, h4):target { background: color-mix(in srgb, var(--yellow) 28%, transparent); }
+.menu { display: none; }
+
+@media (max-width: 56rem) {
+  body { display: block; }
+  .side { position: static; height: auto; padding: 1rem .5rem; }
+  .menu { display: block; margin: .75rem .75rem 0; padding: .55rem .9rem; font: inherit; color: var(--green); background: var(--yellow); border: 0; border-radius: 4px; cursor: pointer; }
+  .side:not(.open) nav { display: none; }
+  .rev { grid-template-columns: 1fr; }
+  thead { display: none; }
+  tr { display: block; border-bottom: 1px solid var(--line); padding: .6rem 0; }
+  td { display: block; border: 0; padding: .1rem 0; }
+  td:empty { display: none; }
+  td:nth-child(n+3)::before { content: attr(data-label); display: block; font-size: .85rem; color: var(--soft); }
+  td[data-label=""]::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { body { display: block; } .side, .hero canvas, .rev, .code button { display: none; } }
+</style>
+</head>
+<body>
+<header class="side">
+  <a class="brand" href="#top">Rev Audio</a>
+  <label for="search">Find a setting or topic</label>
+  <input id="search" type="search" placeholder="echo, crackling, gears" autocomplete="off">
+  <div id="found" role="status" hidden></div>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
+  <nav id="nav" aria-label="Guide"></nav>
+</header>
+<div>
+  <div class="hero" id="top">
+    <h1>One engine hit, repeated fast enough to rev</h1>
+    <p>Every bump below is the same short bang from a V8. More RPM brings the bangs closer together, and each one gets only a little higher. Drag to try it.</p>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="rev">
+      <div><label for="rpm"><span id="rpmText"></span></label><input id="rpm" type="range" min="900" max="9000" step="50" value="1500"></div>
+      <dl><div><dt>Hits per second</dt><dd id="hits"></dd></div><div><dt>Pitch</dt><dd id="pitch"></dd></div></dl>
+    </div>
+  </div>
+  <main>
+{{body}}
+  </main>
+</div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// Rev strip: a tenth of a second of engine
+const rpm = $('#rpm'), canvas = $('#wave');
+function draw() {
+  const r = +rpm.value, hits = r / 60 * 4, pitch = 1 + 0.35 * (r - 900) / 8100;
+  $('#rpmText').textContent = r + ' RPM';
+  $('#hits').textContent = Math.round(hits);
+  $('#pitch').textContent = pitch.toFixed(2) + '×';
+  const scale = devicePixelRatio || 1, w = canvas.width = canvas.clientWidth * scale, h = canvas.height = canvas.clientHeight * scale;
+  const c = canvas.getContext('2d'), css = getComputedStyle(document.documentElement);
+  c.strokeStyle = css.getPropertyValue(r > 8300 ? '--redline' : '--yellow');
+  c.lineWidth = 2 * scale; c.lineJoin = 'round'; c.beginPath();
+  for (let x = 0; x <= w; x += scale) {
+    const t = x / w * 0.1, since = t % (1 / hits);
+    let y = 0;
+    for (let k = 0; k < 6; k++) { const s = since + k / hits; if (s <= t) y += Math.sin(2 * Math.PI * 330 * pitch * s) * Math.exp(-s * 190) * Math.min(1, s * 3000); }
+    c.lineTo(x, h / 2 - y * h * 0.52);
+  }
+  c.stroke();
+}
+rpm.addEventListener('input', draw);
+addEventListener('resize', draw);
+draw();
+
+// Contents
+const headings = $$('main h2, main h3'), links = new Map();
+const list = document.createElement('ul');
+let sub;
+for (const h of headings) {
+  const a = Object.assign(document.createElement('a'), { href: '#' + h.id, textContent: h.textContent });
+  const li = document.createElement('li');
+  li.append(a);
+  links.set(h, a);
+  if (h.tagName === 'H2') { sub = document.createElement('ul'); sub.hidden = true; li.append(sub); list.append(li); a.sub = sub; }
+  else { sub.append(li); a.sub = sub; }
+}
+$('#nav').append(list);
+let marked;
+function mark() {
+  const now = headings.filter(h => h.getBoundingClientRect().top < 140).pop();
+  if (now === marked) return;
+  marked = now;
+  const page = now && now.closest('section').querySelector('h2');
+  for (const [h, a] of links) {
+    h === now || h === page ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    a.sub.hidden = !page || a.sub !== links.get(page).sub;
+  }
+  if (now && innerWidth > 896) links.get(now).scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+addEventListener('scroll', mark, { passive: true });
+mark();
+const side = $('.side'), menu = $('.menu');
+const open = on => { side.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); };
+menu.addEventListener('click', () => open(!side.classList.contains('open')));
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) open(false); });
+
+// Search: headings and named table rows, matching the whole row
+const topics = [...$$('main h2, main h3, main h4').map(h => ({ id: h.id, name: h.textContent, text: h.textContent, at: h })),
+  ...$$('main tbody tr').map((tr, i) => ({ id: tr.id || (tr.id = 'row-' + i), name: tr.cells[0].textContent, text: tr.textContent, at: tr }))]
+  .map(t => ({ ...t, page: t.at.closest('section').querySelector('h2').textContent, text: t.text.toLowerCase() }));
+const search = $('#search'), found = $('#found');
+search.addEventListener('input', () => {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  found.hidden = !words.length;
+  list.hidden = !!words.length;
+  const hits = topics.filter(t => words.every(w => t.text.includes(w)))
+    .sort((a, b) => words.every(w => b.name.toLowerCase().includes(w)) - words.every(w => a.name.toLowerCase().includes(w))).slice(0, 14);
+  found.replaceChildren();
+  if (!hits.length) { found.append(Object.assign(document.createElement('p'), { textContent: 'Nothing found. Try one shorter word.' })); return; }
+  const ul = document.createElement('ul');
+  for (const t of hits) {
+    const li = document.createElement('li'), a = Object.assign(document.createElement('a'), { href: '#' + t.id, textContent: t.name });
+    a.append(Object.assign(document.createElement('small'), { textContent: t.page }));
+    li.append(a); ul.append(li);
+  }
+  found.append(ul);
+});
+addEventListener('keydown', e => {
+  if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
+  if (e.key === 'Escape' && document.activeElement === search) { search.value = ''; search.dispatchEvent(new Event('input')); }
+});
+
+// Copy buttons. The old way of copying is needed because this page is opened as a file.
+for (const pre of $$('pre')) {
+  const box = Object.assign(document.createElement('div'), { className: 'code' }), b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copy' });
+  pre.replaceWith(box);
+  box.append(b, pre);
+  b.addEventListener('click', () => {
+    getSelection().selectAllChildren(pre);
+    b.textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';
+    if (b.textContent === 'Copied') getSelection().removeAllRanges();
+    setTimeout(() => b.textContent = 'Copy', 1500);
+  });
+}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>
