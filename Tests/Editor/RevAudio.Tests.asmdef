@@ -1,0 +1,21 @@
+{
+  "name": "RevAudio.Tests",
+  "rootNamespace": "RevAudio.Tests",
+  "references": [
+    "RevAudio",
+    "RevAudio.Editor",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "com.jsrreddy.rev-audio",
+  "version": "0.1.0",
+  "displayName": "Rev Audio",
+  "description": "Live car engine sound that revs like a real engine, on PC, mobile, console and web.",
+  "unity": "6000.0",
+  "license": "MIT",
+  "author": { "name": "Jashwanth SR", "url": "https://github.com/jsrreddy-dev" },
+  "documentationUrl": "https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/Documentation~/index.md",
+  "changelogUrl": "https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin/blob/main/LICENSE",
+  "keywords": ["audio", "car", "engine", "racing", "vehicle", "sound"],
+  "dependencies": { "com.unity.modules.audio": "1.0.0" },
+  "samples": [
+    { "displayName": "Demo", "description": "Drive all five cars with on-screen controls, or listen to eight cars passing by.", "path": "Samples~/Demo" }
+  ]
+}

@@ -1,2 +1,76 @@
-# Rev Audio Unity Plugin
+# Rev Audio
 
+Live car engine sound for Unity that revs like a real engine.
+
+Unity's `AudioSource.pitch` speeds up a whole recording, so a revving car sounds like a chipmunk. Rev Audio repeats one short engine hit instead. How fast it repeats and how high it sounds are separate, just as in a real engine.
+
+- Five cars included: F1, LMH, GT3, NASCAR and Rally
+- Gears with shift crack, ignition cut and downshift blip
+- Exhaust, intake, turbo, gearbox, road and wind, and pops
+- Distance, echo, left/right and the pitch change as a car passes by
+- PC, mobile, console and web, with 2 to 8 cars at once
+- No memory garbage while playing, and nothing else to install
+
+Needs Unity 6000.0 or newer.
+
+## Install
+
+1. In Unity, open **Window > Package Manager** (**Window > Package Management > Package Manager** in newer versions).
+2. Click **+**, then **Install package from git URL**.
+3. Paste this and click **Install**:
+
+```
+https://github.com/jsrreddy-dev/Rev-Audio-Unity-Plugin.git
+```
+
+Unity needs [Git](https://git-scm.com/downloads) on your computer for this.
+
+## Quick start
+
+1. Select your car and add the **Rev Engine** component.
+2. Pick a car from the **Car** list.
+3. Press Play. It idles straight away. Tick **Take Control** at the bottom of the component to rev it and change gears.
+
+Then tell it what your car is doing:
+
+```csharp
+using RevAudio;
+using UnityEngine;
+
+public class MyCarSound : MonoBehaviour
+{
+    public RevEngine engine;
+    public Rigidbody body;
+
+    void Update()
+    {
+        engine.Speed = body.linearVelocity.magnitude; // metres per second
+        engine.Throttle = 1;                          // 0 to 1, from your controls
+    }
+}
+```
+
+With **RPM Source** set to **Estimate from speed**, that is all it needs. If your car already works out its RPM, use **From my game** and set `engine.Rpm` too.
+
+## Demo
+
+In the Package Manager, select **Rev Audio**, open **Samples**, and import **Demo**. Open the scene *Rev Audio Demo* and press Play.
+
+## Guide
+
+**[Read the full guide](Documentation~/index.md)**: every setting, making your own car, connecting your car script, each platform, and fixing problems.
+
+## Tested on
+
+| | |
+|---|---|
+| Unity | 6000.7 (Editor) |
+| Windows build | Not tested yet |
+| Web build | Not tested yet |
+| Android | Not tested yet |
+| iPhone, Safari, Firefox | Not tested yet |
+| Consoles | Not tested. They need a developer kit. |
+
+## License
+
+[MIT](LICENSE). The included car sounds were made for this package and are covered by the same license.

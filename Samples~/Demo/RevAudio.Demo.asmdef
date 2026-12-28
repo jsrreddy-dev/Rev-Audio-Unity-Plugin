@@ -1,0 +1,1 @@
+{ "name": "RevAudio.Demo", "rootNamespace": "RevAudio.Demo", "references": ["RevAudio"], "autoReferenced": false }
